@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import { Card, PageTitle } from "@/components/ui";
 import { formatDate } from "@/lib/labels";
-import { overview } from "@/lib/data";
+import { national } from "@/lib/data";
 
 export const metadata: Metadata = { title: "Fontes" };
 
 const sources = [
   {
     name: "IBGE - Localidades",
-    use: "Lista dos municípios da mesorregião Oeste Catarinense.",
+    use: "Lista dos 27 estados e dos 5.570 municípios do Brasil.",
     url: "https://servicodados.ibge.gov.br/api/docs/localidades",
   },
   {
@@ -23,8 +23,13 @@ const sources = [
   },
   {
     name: "Open-Meteo",
-    use: "Chuva e temperatura diárias (histórico recente e previsão) por cidade.",
+    use: "Chuva e temperatura diárias (histórico recente e previsão) nas 27 capitais e em Chapecó.",
     url: "https://open-meteo.com/",
+  },
+  {
+    name: "IBGE - Malhas",
+    use: "Contorno dos estados usado no mapa do Brasil.",
+    url: "https://servicodados.ibge.gov.br/api/docs/malhas?versao=3",
   },
   {
     name: "Banco Central - SGS",
@@ -40,7 +45,7 @@ export default function SourcesPage() {
         title="Fontes e método"
         description="Nenhum dado deste painel é inventado: tudo vem de APIs públicas, coletado e gravado em um banco SQLite, e exportado como páginas estáticas."
       />
-      <Card title="APIs públicas" subtitle={`Última coleta: ${formatDate(overview.updatedAt)}`}>
+      <Card title="APIs públicas" subtitle={`Última coleta: ${formatDate(national.updatedAt)}`}>
         <ul className="space-y-4">
           {sources.map((source) => (
             <li key={source.name}>

@@ -1,39 +1,44 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import { formatNumber, productLabel, speciesLabel } from "@/lib/labels";
-import type { Municipality, Product, Species } from "@/lib/types";
+import { useEffect, useMemo, useState } from "react";
+import { formatNumber, metricLabel, metricUnit } from "@/lib/labels";
+import type { IndexRow, Metric } from "@/lib/types";
 
-type Metric = { key: string; label: string; unit: string; read: (item: Municipality, year: number) => number | null };
+// Ordem das colunas do índice: aves, suínos, bovinos, soja, milho, trigo, feijão.
+const metrics: Metric[] = ["poultry", "swine", "cattle", "soybean", "corn", "wheat", "beans"];
+const PAGE = 100;
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
-const metrics: Metric[] = [
-  ...(["poultry", "swine", "cattle"] as Species[]).map((species) => ({
-    key: species,
-    label: speciesLabel[species],
-    unit: "cabeças",
-    read: (item: Municipality, year: number) => item.livestock.find((row) => row.species === species && row.year === year)?.heads ?? null,
-  })),
-  ...(["soybean", "corn", "wheat", "beans"] as Product[]).map((product) => ({
-    key: product,
-    label: productLabel[product],
-    unit: "toneladas",
-    read: (item: Municipality, year: number) => item.crops.find((row) => row.product === product && row.year === year)?.tons ?? null,
-  })),
-];
-
-export function MunicipalityTable({ items, year }: { items: Municipality[]; year: number }) {
-  const [metricKey, setMetricKey] = useState("poultry");
+export function MunicipalityTable({ uf, year }: { uf?: string; year: { herd: number; crop: number } }) {
+  const [rows, setRows] = useState<IndexRow[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [metric, setMetric] = useState<Metric>("soybean");
   const [query, setQuery] = useState("");
-  const metric = metrics.find((item) => item.key === metricKey) ?? metrics[0];
+  const [stateFilter, setStateFilter] = useState(uf ?? "");
+  const [limit, setLimit] = useState(PAGE);
 
-  const rows = useMemo(() => {
+  useEffect(() => {
+    fetch(`${basePath}/data/index.json`)
+      .then((response) => (response.ok ? (response.json() as Promise<IndexRow[]>) : Promise.reject(new Error("falha"))))
+      .then(setRows)
+      .catch(() => setFailed(true));
+  }, []);
+
+  const column = 3 + metrics.indexOf(metric);
+  const ufs = useMemo(() => [...new Set((rows ?? []).map((row) => row[2]))].sort(), [rows]);
+  const filtered = useMemo(() => {
     const term = query.trim().toLowerCase();
-    return items
-      .filter((item) => !term || item.name.toLowerCase().includes(term))
-      .map((item) => ({ item, value: metric.read(item, year) }))
-      .sort((a, b) => (b.value ?? -1) - (a.value ?? -1));
-  }, [items, metric, query, year]);
+    return (rows ?? [])
+      .filter((row) => (!stateFilter || row[2] === stateFilter) && (!term || row[1].toLowerCase().includes(term)))
+      .sort((a, b) => ((b[column] as number | null) ?? -1) - ((a[column] as number | null) ?? -1));
+  }, [rows, query, stateFilter, column]);
+
+  if (failed) return <p className="text-sm text-muted">Não foi possível carregar os municípios. Recarregue a página.</p>;
+  if (!rows) return <p className="text-sm text-muted">Carregando municípios...</p>;
+
+  const shown = filtered.slice(0, limit);
+  const field = "rounded-sm border border-line bg-surface px-3 py-2 text-sm";
 
   return (
     <div>
@@ -41,25 +46,29 @@ export function MunicipalityTable({ items, year }: { items: Municipality[]; year
         <label className="sr-only" htmlFor="search">
           Buscar município
         </label>
-        <input
-          id="search"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="Buscar município"
-          className="min-w-56 rounded-sm border border-line bg-surface px-3 py-2 text-sm"
-        />
+        <input id="search" value={query} onChange={(event) => { setQuery(event.target.value); setLimit(PAGE); }} placeholder="Buscar município" className={`min-w-56 ${field}`} />
+        {!uf && (
+          <>
+            <label className="sr-only" htmlFor="state-filter">
+              Estado
+            </label>
+            <select id="state-filter" value={stateFilter} onChange={(event) => { setStateFilter(event.target.value); setLimit(PAGE); }} className={field}>
+              <option value="">Todos os estados</option>
+              {ufs.map((item) => (
+                <option key={item} value={item}>
+                  {item}
+                </option>
+              ))}
+            </select>
+          </>
+        )}
         <label className="sr-only" htmlFor="metric">
           Indicador
         </label>
-        <select
-          id="metric"
-          value={metricKey}
-          onChange={(event) => setMetricKey(event.target.value)}
-          className="rounded-sm border border-line bg-surface px-3 py-2 text-sm"
-        >
+        <select id="metric" value={metric} onChange={(event) => setMetric(event.target.value as Metric)} className={field}>
           {metrics.map((item) => (
-            <option key={item.key} value={item.key}>
-              {item.label}
+            <option key={item} value={item}>
+              {metricLabel[item]}
             </option>
           ))}
         </select>
@@ -71,28 +80,38 @@ export function MunicipalityTable({ items, year }: { items: Municipality[]; year
             <tr>
               <th className="px-4 py-3">#</th>
               <th className="px-4 py-3">Município</th>
-              <th className="px-4 py-3">Microrregião</th>
+              <th className="px-4 py-3">UF</th>
               <th className="px-4 py-3 text-right">
-                {metric.label} ({metric.unit}, {year})
+                {metricLabel[metric]} ({metricUnit(metric)}, {metricUnit(metric) === "cabeças" ? year.herd : year.crop})
               </th>
             </tr>
           </thead>
           <tbody>
-            {rows.map(({ item, value }, index) => (
-              <tr key={item.id} className="border-t border-line">
+            {shown.map((row, index) => (
+              <tr key={row[0]} className="border-t border-line">
                 <td className="px-4 py-2 font-mono text-xs text-muted">{index + 1}</td>
                 <td className="px-4 py-2">
-                  <Link href={`/municipios/${item.id}/`} className="hover:text-brand">
-                    {item.name}
+                  <Link href={`/municipio/?id=${row[0]}`} className="hover:text-brand">
+                    {row[1]}
                   </Link>
                 </td>
-                <td className="px-4 py-2 text-muted">{item.microregion}</td>
-                <td className="px-4 py-2 text-right font-mono">{value === null ? "sem dado" : formatNumber(value)}</td>
+                <td className="px-4 py-2 text-muted">{row[2]}</td>
+                <td className="px-4 py-2 text-right font-mono">{row[column] === null ? "sem dado" : formatNumber(row[column] as number)}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+      <p className="mt-3 flex flex-wrap items-center gap-4 text-xs text-muted">
+        <span>
+          Mostrando {shown.length.toLocaleString("pt-BR")} de {filtered.length.toLocaleString("pt-BR")} municípios
+        </span>
+        {filtered.length > limit && (
+          <button type="button" onClick={() => setLimit(limit + PAGE)} className="rounded-sm border border-line bg-surface px-3 py-1.5 text-sm text-fg hover:border-brand">
+            Mostrar mais
+          </button>
+        )}
+      </p>
     </div>
   );
 }

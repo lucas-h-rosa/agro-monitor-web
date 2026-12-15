@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { LineChart } from "@/components/charts";
 import { Card, PageTitle, Stat } from "@/components/ui";
-import { market, overview } from "@/lib/data";
+import { market, national } from "@/lib/data";
 import { formatDate, formatDecimal, formatPercent } from "@/lib/labels";
 
 export const metadata: Metadata = { title: "Mercado" };
@@ -19,8 +19,8 @@ export default function MarketPage() {
       />
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Stat label="Dólar (venda)" value={reais(overview.usd.value)} hint={`${formatPercent(overview.usd.change30d)} em 30 dias, ${formatDate(overview.usd.date)}`} />
-        <Stat label="Selic meta" value={`${formatDecimal(overview.selic.value)}% a.a.`} hint={`Vigente em ${formatDate(overview.selic.date)}`} />
+        <Stat label="Dólar (venda)" value={reais(national.usd.value)} hint={`${formatPercent(national.usd.change30d)} em 30 dias, ${formatDate(national.usd.date)}`} />
+        <Stat label="Selic meta" value={`${formatDecimal(national.selic.value)}% a.a.`} hint={`Vigente em ${formatDate(national.selic.date)}`} />
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
