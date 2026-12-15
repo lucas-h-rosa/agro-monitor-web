@@ -1,0 +1,35 @@
+{
+  "name": "agro-monitor-web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "data:ingest": "node scripts/ingest.ts",
+    "data:export": "node scripts/export.ts",
+    "data:refresh": "npm run data:ingest && npm run data:export",
+    "prebuild": "npm run data:refresh"
+  },
+  "dependencies": {
+    "next": "16.5.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.2",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5"
+  },
+  "type": "module",
+  "description": "Painel de dados do agro do Oeste catarinense com APIs públicas (IBGE, Open-Meteo e Banco Central).",
+  "author": "Lucas Hochmann Rosa",
+  "license": "MIT"
+}
