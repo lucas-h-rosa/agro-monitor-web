@@ -1,10 +1,18 @@
 -- Esquema do banco local (SQLite). Os dados vêm de APIs públicas e são
 -- recriados a cada atualização (npm run data:refresh).
 
+CREATE TABLE state (
+  id     INTEGER PRIMARY KEY,        -- código IBGE da UF
+  uf     TEXT NOT NULL UNIQUE,       -- sigla, por exemplo SC
+  name   TEXT NOT NULL,
+  region TEXT NOT NULL               -- grande região (Sul, Sudeste...)
+);
+
 CREATE TABLE municipality (
   id          INTEGER PRIMARY KEY,   -- código IBGE do município
   name        TEXT NOT NULL,
-  microregion TEXT NOT NULL
+  microregion TEXT NOT NULL,
+  state_id    INTEGER NOT NULL REFERENCES state(id)
 );
 
 -- Efetivo de rebanhos por município e ano (Pesquisa da Pecuária Municipal).
@@ -26,9 +34,10 @@ CREATE TABLE crop (
   PRIMARY KEY (municipality_id, year, product)
 );
 
--- Clima diário por cidade: histórico recente e previsão.
+-- Clima diário por cidade (capitais e Chapecó): histórico recente e previsão.
 CREATE TABLE weather_daily (
   city        TEXT NOT NULL,
+  uf          TEXT NOT NULL,
   date        TEXT NOT NULL,         -- AAAA-MM-DD
   temp_max    REAL,
   temp_min    REAL,
@@ -52,3 +61,5 @@ CREATE TABLE meta (
 
 CREATE INDEX idx_livestock_year ON livestock (year, species);
 CREATE INDEX idx_crop_year ON crop (year, product);
+
+CREATE INDEX idx_municipality_state ON municipality (state_id);
