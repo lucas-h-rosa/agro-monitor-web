@@ -6,6 +6,7 @@ import { national } from "@/lib/data";
 const links = [
   { href: "/", label: "Brasil" },
   { href: "/municipios/", label: "Municípios" },
+  { href: "/economia/", label: "Economia" },
   { href: "/clima/", label: "Clima" },
   { href: "/mercado/", label: "Mercado" },
   { href: "/fontes/", label: "Fontes" },

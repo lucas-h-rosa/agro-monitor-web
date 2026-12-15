@@ -32,8 +32,23 @@ const sources = [
     url: "https://servicodados.ibge.gov.br/api/docs/malhas?versao=3",
   },
   {
+    name: "IBGE - SIDRA, tabela 5932",
+    use: "PIB trimestral, variação contra o mesmo trimestre do ano anterior.",
+    url: "https://sidra.ibge.gov.br/tabela/5932",
+  },
+  {
+    name: "Comex Stat (MDIC)",
+    use: "Exportações e importações mensais, em US$ FOB.",
+    url: "https://comexstat.mdic.gov.br/",
+  },
+  {
+    name: "Banco Central - Expectativas (Focus)",
+    use: "Mediana das projeções do mercado para inflação, PIB, Selic e dólar.",
+    url: "https://dadosabertos.bcb.gov.br/dataset/expectativas-mercado",
+  },
+  {
     name: "Banco Central - SGS",
-    use: "Dólar comercial (série 1) e meta Selic (série 432).",
+    use: "Dólar (série 1), meta Selic (432), IPCA (433 e 13522), desemprego (24369) e IBC-Br (24364).",
     url: "https://dadosabertos.bcb.gov.br/",
   },
 ];
