@@ -33,7 +33,10 @@ export function BarList({ items, unit = "" }: { items: Bar[]; unit?: string }) {
 type Series = { name: string; color: string; points: { x: string; y: number }[] };
 
 // Gráfico de linhas em SVG puro, sem dependências.
-export function LineChart({ series, height = 200, format = formatCompact }: { series: Series[]; height?: number; format?: (value: number) => string }) {
+export function LineChart({ series: input, height = 200, format = formatCompact }: { series: Series[]; height?: number; format?: (value: number) => string }) {
+  // Estados sem a cultura (por exemplo, trigo no Norte) chegam com série vazia.
+  const series = input.filter((item) => item.points.length > 0);
+  if (series.length === 0) return <p className="text-sm text-muted">Sem dados para exibir.</p>;
   const width = 640;
   const pad = { top: 12, right: 12, bottom: 24, left: 56 };
   const all = series.flatMap((item) => item.points.map((point) => point.y));

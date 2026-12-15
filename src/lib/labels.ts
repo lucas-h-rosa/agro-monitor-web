@@ -21,6 +21,7 @@ export const formatDecimal = (value: number) => decimal.format(value);
 
 // Abrevia números grandes: 102.994.667 -> "103 mi"
 export function formatCompact(value: number) {
+  if (value >= 1_000_000_000) return `${decimal.format(value / 1_000_000_000)} bi`;
   if (value >= 1_000_000) return `${decimal.format(value / 1_000_000)} mi`;
   if (value >= 1_000) return `${decimal.format(value / 1_000)} mil`;
   return number.format(value);
@@ -32,3 +33,7 @@ export const formatDate = (iso: string) => {
   const [year, month, day] = iso.slice(0, 10).split("-");
   return `${day}/${month}/${year}`;
 };
+
+export const metricLabel: Record<string, string> = { ...speciesLabel, ...productLabel };
+// Cabeças para rebanhos, toneladas para lavouras.
+export const metricUnit = (metric: string) => (metric in speciesLabel ? "cabeças" : "toneladas");
