@@ -1,4 +1,4 @@
-# 🌾 Agro Monitor Web
+# <img src="docs/logo.svg" alt="Agro Monitor logo" width="40" align="center"> Agro Monitor Web
 
 <p align="center">
   <a href="https://github.com/lucas-h-rosa/agro-monitor-web">
@@ -20,7 +20,7 @@
 
 <p align="center"><a href="README.md">🇧🇷 Português</a> · 🇺🇸 English</p>
 
-> Dashboard with real public data on agriculture in western Santa Catarina (Brazil) - livestock, crops, weather and markets - collected from open APIs, computed with SQL and published as a static site refreshed daily.
+> Dashboard with real public data on Brazilian agriculture - livestock, crops, weather and markets, with a state map and 5,571 municipalities - collected from open APIs, computed with SQL and published as a static site refreshed daily.
 
 <p align="center">
   <img src="docs/cover.webp" alt="Agro Monitor Web dashboard with livestock, grain production, municipality rankings and the dollar exchange rate." width="860">
@@ -30,7 +30,7 @@
 
 ## 📌 Overview
 
-Western Santa Catarina is one of the largest agribusiness hubs in Brazil, but the sector's numbers are scattered across public portals. Agro Monitor Web brings them together in one dashboard: the 118 municipalities of the mesoregion, with poultry, swine and cattle herds, soybean, corn, wheat and bean production, rainfall and temperature, plus the dollar exchange rate and the Selic rate.
+Brazilian agriculture numbers are scattered across public portals. Agro Monitor Web brings them together in one dashboard: all 27 states and 5,571 municipalities, with poultry, swine and cattle herds, soybean, corn, wheat and bean production, rainfall and temperature in the capitals, plus the dollar exchange rate and the Selic rate. The project started as a dashboard for western Santa Catarina and was expanded to the whole country.
 
 Nothing is simulated. A script queries the official APIs and stores the data in a SQLite database, SQL queries compute totals and rankings, and Next.js generates a 100% static site. A scheduled job repeats the process every day.
 
@@ -38,9 +38,11 @@ Nothing is simulated. A script queries the official APIs and stores the data in 
 
 ## ✨ Features
 
-- **Overview:** regional totals, livestock and grain trends since 2020, rankings of the largest municipalities.
-- **Municipalities:** a table with search and sorting by indicator, and a detail page with the historical series of each of the 118 municipalities.
-- **Weather:** daily rainfall and temperature for the last 30 days and the 7-day forecast in six cities.
+- **Brazil map:** interactive state map with a switchable indicator (soybeans, corn, poultry, swine, cattle, wheat, beans) and a top-five ranking.
+- **Overview:** national totals, livestock and grain trends since 2020, rankings of the largest municipalities.
+- **State dashboards:** each of the 27 states has an overview, rankings, city rainfall and a table of its municipalities.
+- **Municipalities:** a table with every municipality, with search, state filter and sorting by indicator, and a detail page with the historical series of each one.
+- **Weather:** daily rainfall and temperature for the last 30 days and the 7-day forecast in the 27 capitals and Chapecó.
 - **Market:** commercial dollar rate and Selic target over the last year, from the Central Bank.
 - **Sources and method:** a page listing every API used and explaining the data flow.
 - **Automatic updates:** data is recollected every day and the site is republished.
@@ -70,22 +72,27 @@ Nothing is simulated. A script queries the official APIs and stores the data in 
 ```text
 agro-monitor-web/
 |-- db/
-|   `-- schema.sql          # SQLite schema (municipalities, livestock, crops, weather, exchange rates)
+|   `-- schema.sql          # SQLite schema (states, municipalities, livestock, crops, weather, exchange rates)
 |-- scripts/
 |   |-- config.ts           # IBGE table codes, weather cities and paths
 |   |-- ingest.ts           # collects the public APIs and writes to SQLite
 |   `-- export.ts           # SQL queries that generate the site's JSON files
 |-- src/
-|   |-- app/                # pages: overview, municipalities, weather, market, sources
-|   |-- components/         # SVG charts, municipalities table, layout
+|   |-- app/                # pages: Brazil, states, municipalities, weather, market, sources
+|   |-- components/         # map, SVG charts, municipalities table, logo, layout
 |   |-- lib/                # types, labels and JSON loading
-|   `-- data/generated/     # generated JSON files (not versioned)
+|   `-- data/generated/     # JSON files generated at build time (not versioned)
+|-- docs/
+|   |-- logo.svg            # project logo
+|   `-- cover.webp          # README cover
 |-- .env.example            # environment variables template
 |-- .github/workflows/      # daily deploy to GitHub Pages
 `-- portfolio.json          # portfolio metadata
 ```
 
 Flow: public APIs → `ingest.ts` → SQLite → `export.ts` (SQL) → JSON → static Next.js.
+
+State JSON files go into the build; the municipality index and each municipality's series live in `public/data/` and are loaded on demand in the browser, to avoid generating thousands of static pages.
 
 ---
 
@@ -112,6 +119,7 @@ Flow: public APIs → `ingest.ts` → SQLite → `export.ts` (SQL) → JSON → 
 ## ⚙️ Requirements
 
 - Node.js 24 or later (because of `node:sqlite` and direct execution of `.ts` files)
+- About 15 minutes for the full national data collection
 - npm
 - Internet access for data collection
 
@@ -151,10 +159,11 @@ npm run lint           # static analysis
 
 | Route | Content |
 |---|---|
-| `/` | Overview: regional totals, trends and rankings |
-| `/municipios/` | Table with search and sorting by indicator |
-| `/municipios/[id]/` | Historical series of livestock and crops for one municipality |
-| `/clima/` | Rainfall and temperature for six cities |
+| `/` | Brazil: state map, national totals, trends and rankings |
+| `/estados/[uf]/` | A state dashboard: overview, rainfall and municipality table |
+| `/municipios/` | Table with every municipality, search, state filter and sorting |
+| `/municipio/?id=` | Historical series of livestock and crops for one municipality |
+| `/clima/` | Rainfall and temperature for the 27 capitals and Chapecó |
 | `/mercado/` | Dollar rate and Selic target |
 | `/fontes/` | APIs used and method |
 
@@ -164,7 +173,8 @@ npm run lint           # static analysis
 
 | Source | Use |
 |---|---|
-| [IBGE - Localidades](https://servicodados.ibge.gov.br/api/docs/localidades) | Municipalities of the Oeste Catarinense mesoregion |
+| [IBGE - Localidades](https://servicodados.ibge.gov.br/api/docs/localidades) | States and municipalities of Brazil |
+| [IBGE - Malhas](https://servicodados.ibge.gov.br/api/docs/malhas?versao=3) | State outlines for the map |
 | [IBGE - SIDRA, tabela 3939](https://sidra.ibge.gov.br/tabela/3939) | Livestock herds by municipality and year |
 | [IBGE - SIDRA, tabela 1612](https://sidra.ibge.gov.br/tabela/1612) | Production and harvested area of soybeans, corn, wheat and beans |
 | [Open-Meteo](https://open-meteo.com/) | Rainfall and temperature (recent history and forecast) |

@@ -20,6 +20,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # A coleta nacional do IBGE leva cerca de 15 minutos.
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       # O node:sqlite e a execução direta de .ts exigem Node 24.

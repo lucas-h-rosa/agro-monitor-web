@@ -2,14 +2,14 @@
   "$schema": "https://raw.githubusercontent.com/lucas-h-rosa/portfolio-web/main/docs/portfolio.schema.json",
   "name": "Agro Monitor Web",
   "group": "Web",
-  "tagline": "Painel do agro do Oeste catarinense com dados reais de APIs públicas: rebanhos, lavouras, clima e mercado.",
-  "problem": "Os dados do agro regional estão espalhados em portais públicos e são difíceis de comparar entre municípios.",
-  "solution": "Um script coleta IBGE, Open-Meteo e Banco Central, grava em SQLite, calcula rankings com SQL e publica um site estático atualizado todo dia.",
-  "detail": "Sem servidor: consultas SQL geram JSONs em tempo de build, e uma rotina agendada recria os dados e republica o site.",
+  "tagline": "Painel do agro do Brasil com dados reais de APIs públicas: mapa por estado, 5.571 municípios, clima e mercado.",
+  "problem": "Os números do agro brasileiro estão espalhados em portais públicos e são difíceis de comparar entre estados e municípios.",
+  "solution": "Um script coleta IBGE, Open-Meteo e Banco Central, grava em SQLite, calcula rankings com SQL e publica um site estático com mapa interativo, atualizado todo dia.",
+  "detail": "Sem servidor: consultas SQL geram JSONs em tempo de build (um por estado e um por município, carregado sob demanda), e uma rotina agendada recria tudo e republica o site.",
   "stack": ["Next.js", "TypeScript", "SQLite", "APIs públicas"],
   "status": "Em desenvolvimento",
   "featured": true,
   "order": 2,
   "image": "docs/cover.webp",
-  "imageAlt": "Painel do Agro Monitor Web com rebanhos, produção de grãos, rankings de municípios e cotação do dólar."
+  "imageAlt": "Painel do Agro Monitor Web com mapa do Brasil por estado, rebanhos, produção de grãos e rankings."
 }

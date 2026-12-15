@@ -29,7 +29,7 @@
     "typescript": "^5"
   },
   "type": "module",
-  "description": "Painel de dados do agro do Oeste catarinense com APIs públicas (IBGE, Open-Meteo e Banco Central).",
+  "description": "Painel do agro do Brasil com dados reais de APIs públicas: rebanhos, lavouras, clima e mercado.",
   "author": "Lucas Hochmann Rosa",
   "license": "MIT"
 }

@@ -1,4 +1,4 @@
-# 🌾 Agro Monitor Web
+# <img src="docs/logo.svg" alt="Logo do Agro Monitor" width="40" align="center"> Agro Monitor Web
 
 <p align="center">
   <a href="https://github.com/lucas-h-rosa/agro-monitor-web">
@@ -20,7 +20,7 @@
 
 <p align="center">🇧🇷 Português · <a href="README.en.md">🇺🇸 English</a></p>
 
-> Painel com dados públicos reais do agro do Oeste catarinense - rebanhos, lavouras, clima e mercado - coletados de APIs abertas, calculados com SQL e publicados como site estático atualizado todo dia.
+> Painel com dados públicos reais do agro do Brasil - rebanhos, lavouras, clima e mercado, com mapa por estado e 5.571 municípios - coletados de APIs abertas, calculados com SQL e publicados como site estático atualizado todo dia.
 
 <p align="center">
   <img src="docs/cover.webp" alt="Painel do Agro Monitor Web com rebanhos, produção de grãos, rankings de municípios e cotação do dólar." width="860">
@@ -30,7 +30,7 @@
 
 ## 📌 Visão Geral
 
-O Oeste de Santa Catarina é um dos maiores polos de agroindústria do país, mas os números do setor ficam espalhados em portais públicos. O Agro Monitor Web reúne tudo em um painel só: os 118 municípios da mesorregião, com rebanhos de aves, suínos e bovinos, produção de soja, milho, trigo e feijão, chuva e temperatura, além do dólar e da Selic.
+Os números do agro brasileiro ficam espalhados em portais públicos. O Agro Monitor Web reúne tudo em um painel só: os 27 estados e 5.571 municípios, com rebanhos de aves, suínos e bovinos, produção de soja, milho, trigo e feijão, chuva e temperatura das capitais, além do dólar e da Selic. O projeto nasceu como painel do Oeste Catarinense e foi expandido para o país inteiro.
 
 Nada é simulado. Um script consulta as APIs oficiais, grava os dados em um banco SQLite, consultas SQL calculam totais e rankings, e o Next.js gera um site 100% estático. Uma rotina agendada repete o processo todo dia.
 
@@ -38,9 +38,11 @@ Nada é simulado. Um script consulta as APIs oficiais, grava os dados em um banc
 
 ## ✨ Funcionalidades
 
-- **Visão geral:** totais da região, tendências de rebanhos e grãos desde 2020, rankings dos maiores municípios.
-- **Municípios:** tabela com busca e ordenação por indicador, e uma página de detalhe com a série histórica de cada um dos 118 municípios.
-- **Clima:** chuva e temperatura diárias dos últimos 30 dias e da previsão de 7 dias em seis cidades.
+- **Mapa do Brasil:** mapa interativo por estado, com troca de indicador (soja, milho, aves, suínos, bovinos, trigo, feijão) e ranking dos cinco maiores.
+- **Visão geral:** totais nacionais, tendências de rebanhos e grãos desde 2020, rankings dos maiores municípios.
+- **Painel por estado:** cada um dos 27 estados tem visão geral, rankings, chuva das cidades e a tabela dos seus municípios.
+- **Municípios:** tabela com todos os municípios, com busca, filtro por estado e ordenação por indicador, e uma página de detalhe com a série histórica de cada um.
+- **Clima:** chuva e temperatura diárias dos últimos 30 dias e da previsão de 7 dias nas 27 capitais e em Chapecó.
 - **Mercado:** dólar comercial e meta Selic do último ano, séries do Banco Central.
 - **Fontes e método:** página que lista cada API usada e explica o fluxo de dados.
 - **Atualização automática:** os dados são recoletados todo dia e o site é republicado.
@@ -70,22 +72,27 @@ Nada é simulado. Um script consulta as APIs oficiais, grava os dados em um banc
 ```text
 agro-monitor-web/
 |-- db/
-|   `-- schema.sql          # esquema do banco SQLite (municípios, rebanhos, lavouras, clima, câmbio)
+|   `-- schema.sql          # esquema do banco SQLite (estados, municípios, rebanhos, lavouras, clima, câmbio)
 |-- scripts/
 |   |-- config.ts           # códigos de tabelas do IBGE, cidades do clima e caminhos
 |   |-- ingest.ts           # coleta as APIs públicas e grava no SQLite
 |   `-- export.ts           # consultas SQL que geram os JSONs do site
 |-- src/
-|   |-- app/                # páginas: visão geral, municípios, clima, mercado, fontes
-|   |-- components/         # gráficos em SVG, tabela de municípios, layout
+|   |-- app/                # páginas: Brasil, estados, municípios, clima, mercado, fontes
+|   |-- components/         # mapa, gráficos em SVG, tabela de municípios, logo, layout
 |   |-- lib/                # tipos, rótulos e leitura dos JSONs
-|   `-- data/generated/     # JSONs gerados (não versionados)
+|   `-- data/generated/     # JSONs gerados no build (não versionados)
+|-- docs/
+|   |-- logo.svg            # logo do projeto
+|   `-- cover.webp          # capa do README
 |-- .env.example            # modelo das variáveis de ambiente
 |-- .github/workflows/      # deploy diário no GitHub Pages
 `-- portfolio.json          # metadados para o portfólio
 ```
 
 Fluxo: APIs públicas → `ingest.ts` → SQLite → `export.ts` (SQL) → JSON → Next.js estático.
+
+Os JSONs de estado entram no build; o índice de municípios e a série de cada município ficam em `public/data/` e são carregados sob demanda no navegador, para não gerar milhares de páginas estáticas.
 
 ---
 
@@ -112,6 +119,7 @@ Fluxo: APIs públicas → `ingest.ts` → SQLite → `export.ts` (SQL) → JSON 
 ## ⚙️ Requisitos
 
 - Node.js 24 ou superior (por causa do `node:sqlite` e da execução direta de `.ts`)
+- Cerca de 15 minutos para a coleta nacional completa
 - npm
 - Acesso à internet para a coleta de dados
 
@@ -151,10 +159,11 @@ npm run lint           # análise estática
 
 | Rota | Conteúdo |
 |---|---|
-| `/` | Visão geral: totais, tendências e rankings da região |
-| `/municipios/` | Tabela com busca e ordenação por indicador |
-| `/municipios/[id]/` | Série histórica de rebanhos e lavouras de um município |
-| `/clima/` | Chuva e temperatura de seis cidades |
+| `/` | Brasil: mapa por estado, totais nacionais, tendências e rankings |
+| `/estados/[uf]/` | Painel de um estado: visão geral, chuva e tabela dos municípios |
+| `/municipios/` | Tabela com todos os municípios, busca, filtro por estado e ordenação |
+| `/municipio/?id=` | Série histórica de rebanhos e lavouras de um município |
+| `/clima/` | Chuva e temperatura das 27 capitais e de Chapecó |
 | `/mercado/` | Dólar e meta Selic |
 | `/fontes/` | APIs usadas e método |
 
@@ -164,7 +173,8 @@ npm run lint           # análise estática
 
 | Fonte | Uso |
 |---|---|
-| [IBGE - Localidades](https://servicodados.ibge.gov.br/api/docs/localidades) | Municípios da mesorregião Oeste Catarinense |
+| [IBGE - Localidades](https://servicodados.ibge.gov.br/api/docs/localidades) | Estados e municípios do Brasil |
+| [IBGE - Malhas](https://servicodados.ibge.gov.br/api/docs/malhas?versao=3) | Contorno dos estados para o mapa |
 | [IBGE - SIDRA, tabela 3939](https://sidra.ibge.gov.br/tabela/3939) | Efetivo de rebanhos por município e ano |
 | [IBGE - SIDRA, tabela 1612](https://sidra.ibge.gov.br/tabela/1612) | Produção e área colhida de soja, milho, trigo e feijão |
 | [Open-Meteo](https://open-meteo.com/) | Chuva e temperatura (histórico recente e previsão) |

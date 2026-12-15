@@ -47,3 +47,6 @@ next-env.d.ts
 # Configuração local de assistente de codificação (não versionada)
 CLAUDE.md
 !.env.example
+
+# Dados gerados pela coleta
+/public/data/
