@@ -1,0 +1,34 @@
+import type { Product, Species } from "./types";
+
+export const speciesLabel: Record<Species, string> = {
+  cattle: "Bovinos",
+  swine: "Suínos",
+  poultry: "Galináceos",
+};
+
+export const productLabel: Record<Product, string> = {
+  soybean: "Soja",
+  corn: "Milho",
+  wheat: "Trigo",
+  beans: "Feijão",
+};
+
+const number = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
+const decimal = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });
+
+export const formatNumber = (value: number) => number.format(value);
+export const formatDecimal = (value: number) => decimal.format(value);
+
+// Abrevia números grandes: 102.994.667 -> "103 mi"
+export function formatCompact(value: number) {
+  if (value >= 1_000_000) return `${decimal.format(value / 1_000_000)} mi`;
+  if (value >= 1_000) return `${decimal.format(value / 1_000)} mil`;
+  return number.format(value);
+}
+
+export const formatPercent = (value: number) => `${value > 0 ? "+" : ""}${decimal.format(value)}%`;
+
+export const formatDate = (iso: string) => {
+  const [year, month, day] = iso.slice(0, 10).split("-");
+  return `${day}/${month}/${year}`;
+};
