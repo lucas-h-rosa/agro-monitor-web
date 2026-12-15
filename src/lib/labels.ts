@@ -37,3 +37,9 @@ export const formatDate = (iso: string) => {
 export const metricLabel: Record<string, string> = { ...speciesLabel, ...productLabel };
 // Cabeças para rebanhos, toneladas para lavouras.
 export const metricUnit = (metric: string) => (metric in speciesLabel ? "cabeças" : "toneladas");
+
+// "2026-11-01" -> "11/2026"
+export const formatMonth = (iso: string) => `${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
+// "2026-07-01" -> "3T 2026"
+export const formatQuarter = (iso: string) => `${Math.floor((Number(iso.slice(5, 7)) - 1) / 3) + 1}T ${iso.slice(0, 4)}`;
+export const formatUsd = (value: number) => `US$ ${formatCompact(value)}`;

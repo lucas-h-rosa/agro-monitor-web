@@ -38,10 +38,12 @@ export function LineChart({ series: input, height = 200, format = formatCompact 
   const series = input.filter((item) => item.points.length > 0);
   if (series.length === 0) return <p className="text-sm text-muted">Sem dados para exibir.</p>;
   const width = 640;
-  const pad = { top: 12, right: 12, bottom: 24, left: 56 };
   const all = series.flatMap((item) => item.points.map((point) => point.y));
   const min = Math.min(...all);
   const max = Math.max(...all);
+  // Largura da margem esquerda acompanha o maior rótulo do eixo (ex.: "US$ 37,7 bi").
+  const widest = Math.max(...[min, max].map((value) => format(value).length));
+  const pad = { top: 12, right: 12, bottom: 24, left: Math.max(56, widest * 6.4 + 14) };
   const span = max - min || 1;
   const count = Math.max(...series.map((item) => item.points.length));
   const x = (index: number) => pad.left + (index / Math.max(count - 1, 1)) * (width - pad.left - pad.right);
