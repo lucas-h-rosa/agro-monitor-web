@@ -2,7 +2,7 @@
   "$schema": "https://raw.githubusercontent.com/lucas-h-rosa/portfolio-web/main/docs/portfolio.schema.json",
   "name": "Agro Monitor Web",
   "group": "Web",
-  "tagline": "Painel do agro do Brasil com dados reais de APIs públicas: mapa por estado, 5.571 municípios, clima e mercado.",
+  "tagline": "Painel do agro e da economia do Brasil com dados reais de APIs públicas: mapa por estado, 5.571 municípios, clima, inflação, PIB e comércio exterior.",
   "problem": "Os números do agro brasileiro estão espalhados em portais públicos e são difíceis de comparar entre estados e municípios.",
   "solution": "Um script coleta IBGE, Open-Meteo e Banco Central, grava em SQLite, calcula rankings com SQL e publica um site estático com mapa interativo, atualizado todo dia.",
   "detail": "Sem servidor: consultas SQL geram JSONs em tempo de build (um por estado e um por município, carregado sob demanda), e uma rotina agendada recria tudo e republica o site.",

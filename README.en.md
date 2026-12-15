@@ -42,6 +42,7 @@ Nothing is simulated. A script queries the official APIs and stores the data in 
 - **Overview:** national totals, livestock and grain trends since 2020, rankings of the largest municipalities.
 - **State dashboards:** each of the 27 states has an overview, rankings, city rainfall and a table of its municipalities.
 - **Municipalities:** a table with every municipality, with search, state filter and sorting by indicator, and a detail page with the historical series of each one.
+- **Economy:** inflation (IPCA), unemployment, activity (IBC-Br), quarterly GDP, trade balance and the Focus survey expectations for the coming years.
 - **Weather:** daily rainfall and temperature for the last 30 days and the 7-day forecast in the 27 capitals and Chapecó.
 - **Market:** commercial dollar rate and Selic target over the last year, from the Central Bank.
 - **Sources and method:** a page listing every API used and explaining the data flow.
@@ -72,13 +73,15 @@ Nothing is simulated. A script queries the official APIs and stores the data in 
 ```text
 agro-monitor-web/
 |-- db/
-|   `-- schema.sql          # SQLite schema (states, municipalities, livestock, crops, weather, exchange rates)
+|   |-- schema.sql          # SQLite schema (states, municipalities, livestock, crops, weather, exchange rates)
+|   `-- macro.sql           # macroeconomic indicators (series and expectations)
 |-- scripts/
 |   |-- config.ts           # IBGE table codes, weather cities and paths
 |   |-- ingest.ts           # collects the public APIs and writes to SQLite
+|   |-- ingest-macro.ts     # collects macroeconomics (runs together or alone)
 |   `-- export.ts           # SQL queries that generate the site's JSON files
 |-- src/
-|   |-- app/                # pages: Brazil, states, municipalities, weather, market, sources
+|   |-- app/                # pages: Brazil, states, municipalities, economy, weather, market, sources
 |   |-- components/         # map, SVG charts, municipalities table, logo, layout
 |   |-- lib/                # types, labels and JSON loading
 |   `-- data/generated/     # JSON files generated at build time (not versioned)
@@ -147,6 +150,7 @@ npm install
 
 ```bash
 npm run data:refresh   # collects the APIs, writes SQLite and generates the JSON files
+npm run data:macro     # refreshes only macroeconomics in the existing database (fast)
 npm run dev            # development server
 npm run build          # collects data and builds the static site in out/
 npm run typecheck      # type checking
@@ -163,6 +167,7 @@ npm run lint           # static analysis
 | `/estados/[uf]/` | A state dashboard: overview, rainfall and municipality table |
 | `/municipios/` | Table with every municipality, search, state filter and sorting |
 | `/municipio/?id=` | Historical series of livestock and crops for one municipality |
+| `/economia/` | Inflation, interest rates, jobs, GDP, foreign trade and expectations |
 | `/clima/` | Rainfall and temperature for the 27 capitals and Chapecó |
 | `/mercado/` | Dollar rate and Selic target |
 | `/fontes/` | APIs used and method |
@@ -178,7 +183,10 @@ npm run lint           # static analysis
 | [IBGE - SIDRA, tabela 3939](https://sidra.ibge.gov.br/tabela/3939) | Livestock herds by municipality and year |
 | [IBGE - SIDRA, tabela 1612](https://sidra.ibge.gov.br/tabela/1612) | Production and harvested area of soybeans, corn, wheat and beans |
 | [Open-Meteo](https://open-meteo.com/) | Rainfall and temperature (recent history and forecast) |
-| [Banco Central - SGS](https://dadosabertos.bcb.gov.br/) | Commercial dollar (series 1) and Selic target (series 432) |
+| [Banco Central - SGS](https://dadosabertos.bcb.gov.br/) | Dollar (series 1), Selic target (432), IPCA (433 and 13522), unemployment (24369) and IBC-Br (24364) |
+| [Banco Central - Focus](https://dadosabertos.bcb.gov.br/dataset/expectativas-mercado) | Market expectations for IPCA, GDP, Selic and the dollar |
+| [IBGE - SIDRA, table 5932](https://sidra.ibge.gov.br/tabela/5932) | Quarterly GDP |
+| [Comex Stat (MDIC)](https://comexstat.mdic.gov.br/) | Monthly exports and imports |
 
 IBGE figures have a natural lag: the latest survey is usually from the previous year.
 
