@@ -1,0 +1,181 @@
+# 🌾 Agro Monitor Web
+
+<p align="center">
+  <a href="https://github.com/lucas-h-rosa/agro-monitor-web">
+    <img src="https://img.shields.io/badge/GitHub-agro--monitor--web-181717?style=for-the-badge&logo=github">
+  </a>
+  <a href="https://www.linkedin.com/in/lucas-hochmann-rosa">
+    <img src="https://img.shields.io/badge/LinkedIn-Lucas_Hochmann_Rosa-0A66C2?style=for-the-badge&logo=linkedin">
+  </a>
+  <a href="#-tecnologias">
+    <img src="https://img.shields.io/badge/Next.js-16-000000?style=for-the-badge&logo=nextdotjs">
+  </a>
+  <a href="#-tecnologias">
+    <img src="https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white">
+  </a>
+  <a href="LICENSE">
+    <img src="https://img.shields.io/badge/Licença-MIT-2ea44f?style=for-the-badge">
+  </a>
+</p>
+
+<p align="center">🇧🇷 Português · <a href="README.en.md">🇺🇸 English</a></p>
+
+> Painel com dados públicos reais do agro do Oeste catarinense - rebanhos, lavouras, clima e mercado - coletados de APIs abertas, calculados com SQL e publicados como site estático atualizado todo dia.
+
+<p align="center">
+  <img src="docs/cover.webp" alt="Painel do Agro Monitor Web com rebanhos, produção de grãos, rankings de municípios e cotação do dólar." width="860">
+</p>
+
+---
+
+## 📌 Visão Geral
+
+O Oeste de Santa Catarina é um dos maiores polos de agroindústria do país, mas os números do setor ficam espalhados em portais públicos. O Agro Monitor Web reúne tudo em um painel só: os 118 municípios da mesorregião, com rebanhos de aves, suínos e bovinos, produção de soja, milho, trigo e feijão, chuva e temperatura, além do dólar e da Selic.
+
+Nada é simulado. Um script consulta as APIs oficiais, grava os dados em um banco SQLite, consultas SQL calculam totais e rankings, e o Next.js gera um site 100% estático. Uma rotina agendada repete o processo todo dia.
+
+---
+
+## ✨ Funcionalidades
+
+- **Visão geral:** totais da região, tendências de rebanhos e grãos desde 2020, rankings dos maiores municípios.
+- **Municípios:** tabela com busca e ordenação por indicador, e uma página de detalhe com a série histórica de cada um dos 118 municípios.
+- **Clima:** chuva e temperatura diárias dos últimos 30 dias e da previsão de 7 dias em seis cidades.
+- **Mercado:** dólar comercial e meta Selic do último ano, séries do Banco Central.
+- **Fontes e método:** página que lista cada API usada e explica o fluxo de dados.
+- **Atualização automática:** os dados são recoletados todo dia e o site é republicado.
+
+---
+
+## 🧭 Sumário
+
+- [Arquitetura](#️-arquitetura)
+- [Tecnologias](#-tecnologias)
+- [Regras de construção do projeto](#-regras-de-construção-do-projeto)
+- [Requisitos](#️-requisitos)
+- [Instalação](#-instalação)
+- [Variáveis de Ambiente](#-variáveis-de-ambiente)
+- [Execução](#️-execução)
+- [Fontes de dados](#-fontes-de-dados)
+- [Fluxo de branches](#-fluxo-de-branches)
+- [Autor](#‍-autor)
+- [Licença](#-licença)
+
+---
+
+## 🏗️ Arquitetura
+
+```text
+agro-monitor-web/
+├── db/
+│   └── schema.sql          # esquema do banco SQLite (municípios, rebanhos, lavouras, clima, câmbio)
+├── scripts/
+│   ├── config.ts           # códigos de tabelas do IBGE, cidades do clima e caminhos
+│   ├── ingest.ts           # coleta as APIs públicas e grava no SQLite
+│   └── export.ts           # consultas SQL que geram os JSONs do site
+├── src/
+│   ├── app/                # páginas: visão geral, municípios, clima, mercado, fontes
+│   ├── components/         # gráficos em SVG, tabela de municípios, layout
+│   ├── lib/                # tipos, rótulos e leitura dos JSONs
+│   └── data/generated/     # JSONs gerados (não versionados)
+├── .github/workflows/      # deploy diário no GitHub Pages
+└── portfolio.json          # metadados para o portfólio
+```
+
+Fluxo: APIs públicas → `ingest.ts` → SQLite → `export.ts` (SQL) → JSON → Next.js estático.
+
+---
+
+## 🧰 Tecnologias
+
+- **Next.js 16** (App Router, exportação estática) e **React 19**
+- **TypeScript** e **Tailwind CSS 4**
+- **SQLite** (`node:sqlite`, nativo do Node 24) com consultas SQL, incluindo funções de janela
+- Gráficos em **SVG puro**, sem biblioteca externa
+- **GitHub Actions** e **GitHub Pages** para a coleta e a publicação diárias
+
+---
+
+## 📐 Regras de construção do projeto
+
+- Identificadores, rotas, esquema do banco e nomes de arquivo/pasta ficam em **inglês**.
+- Interface visível, textos de gráficos e documentação ficam em **português**.
+- Comentários no código ficam em **português**, só onde explicam um "porquê" não óbvio.
+- Nenhum dado é inventado: tudo vem de APIs públicas e valores ausentes aparecem como "sem dado".
+- Nenhuma credencial é necessária: todas as APIs usadas são abertas e sem chave.
+
+---
+
+## ⚙️ Requisitos
+
+- Node.js 24 ou superior (por causa do `node:sqlite` e da execução direta de `.ts`)
+- npm
+- Acesso à internet para a coleta de dados
+
+---
+
+## 🔧 Instalação
+
+```bash
+git clone https://github.com/lucas-h-rosa/agro-monitor-web.git
+cd agro-monitor-web
+npm install
+```
+
+---
+
+## 🔐 Variáveis de Ambiente
+
+| Variável | Obrigatória | Descrição |
+|---|---|---|
+| `NEXT_PUBLIC_BASE_PATH` | Não | Subcaminho do site, por exemplo `/agro-monitor-web` no GitHub Pages. Vazio por padrão. |
+
+---
+
+## ▶️ Execução
+
+```bash
+npm run data:refresh   # coleta as APIs, grava o SQLite e gera os JSONs
+npm run dev            # servidor de desenvolvimento
+npm run build          # coleta os dados e gera o site estático em out/
+npm run typecheck      # checagem de tipos
+npm run lint           # análise estática
+```
+
+---
+
+## 📡 Fontes de dados
+
+| Fonte | Uso |
+|---|---|
+| [IBGE - Localidades](https://servicodados.ibge.gov.br/api/docs/localidades) | Municípios da mesorregião Oeste Catarinense |
+| [IBGE - SIDRA, tabela 3939](https://sidra.ibge.gov.br/tabela/3939) | Efetivo de rebanhos por município e ano |
+| [IBGE - SIDRA, tabela 1612](https://sidra.ibge.gov.br/tabela/1612) | Produção e área colhida de soja, milho, trigo e feijão |
+| [Open-Meteo](https://open-meteo.com/) | Chuva e temperatura (histórico recente e previsão) |
+| [Banco Central - SGS](https://dadosabertos.bcb.gov.br/) | Dólar comercial (série 1) e meta Selic (série 432) |
+
+Os números do IBGE têm defasagem natural: a pesquisa mais recente costuma ser a do ano anterior.
+
+---
+
+## 🌳 Fluxo de branches
+
+- `main`: versão estável, publicada no GitHub Pages.
+- `develop`: branch de integração para novas funcionalidades.
+
+---
+
+## 👨‍💻 Autor
+
+**Lucas Hochmann Rosa**
+
+- Repositório: <https://github.com/lucas-h-rosa/agro-monitor-web>
+- GitHub: <https://github.com/lucas-h-rosa>
+- LinkedIn: <https://www.linkedin.com/in/lucas-hochmann-rosa>
+- E-mail: contato.lucashrosa@gmail.com
+
+---
+
+## 📄 Licença
+
+Licenciado sob MIT. Sinta-se livre para usar, modificar e distribuir, mantendo o aviso de copyright e atribuindo crédito a Lucas Hochmann Rosa. Consulte [LICENSE](./LICENSE).
