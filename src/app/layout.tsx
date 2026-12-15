@@ -9,9 +9,9 @@ const body = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500", "600"], 
 const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-mono-src" });
 
 export const metadata: Metadata = {
-  title: { default: "Agro Monitor - Oeste Catarinense", template: "%s | Agro Monitor" },
+  title: { default: "Agro Monitor - Brasil", template: "%s | Agro Monitor" },
   description:
-    "Painel com dados públicos reais do agro do Oeste catarinense: rebanhos, lavouras, clima e mercado.",
+    "Painel com dados públicos reais do agro do Brasil: rebanhos, lavouras, clima e mercado, por estado e município.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
