@@ -46,7 +46,7 @@ export function MunicipalityTable({ items, year }: { items: Municipality[]; year
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Buscar município"
-          className="min-w-56 rounded-md border border-line bg-surface px-3 py-2 text-sm"
+          className="min-w-56 rounded-sm border border-line bg-surface px-3 py-2 text-sm"
         />
         <label className="sr-only" htmlFor="metric">
           Indicador
@@ -55,7 +55,7 @@ export function MunicipalityTable({ items, year }: { items: Municipality[]; year
           id="metric"
           value={metricKey}
           onChange={(event) => setMetricKey(event.target.value)}
-          className="rounded-md border border-line bg-surface px-3 py-2 text-sm"
+          className="rounded-sm border border-line bg-surface px-3 py-2 text-sm"
         >
           {metrics.map((item) => (
             <option key={item.key} value={item.key}>
@@ -65,9 +65,9 @@ export function MunicipalityTable({ items, year }: { items: Municipality[]; year
         </select>
       </div>
 
-      <div className="overflow-x-auto rounded-lg border border-line">
+      <div className="overflow-x-auto border-y-2 border-fg">
         <table className="w-full text-left text-sm">
-          <thead className="bg-surface text-xs uppercase tracking-wide text-muted">
+          <thead className="text-xs uppercase tracking-wide text-muted">
             <tr>
               <th className="px-4 py-3">#</th>
               <th className="px-4 py-3">Município</th>

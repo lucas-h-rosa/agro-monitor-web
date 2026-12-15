@@ -14,7 +14,7 @@ export default function ClimatePage() {
     <>
       <PageTitle
         title="Clima"
-        description="Chuva e temperatura diárias nos últimos 30 dias e na previsão dos próximos 7, em seis cidades do Oeste. As colunas amarelas são previsão."
+        description="Chuva e temperatura diárias nos últimos 30 dias e na previsão dos próximos 7, em seis cidades do Oeste. As colunas ocre são previsão."
       />
 
       <Card title="Chuva acumulada" subtitle="Milímetros: últimos 30 dias e próximos 7">
@@ -52,8 +52,8 @@ export default function ClimatePage() {
                 height={150}
                 format={(value) => `${Math.round(value)}°`}
                 series={[
-                  { name: "Máxima", color: "#fbbf24", points: rows.map((row) => ({ x: row.date.slice(5), y: row.temp_max })) },
-                  { name: "Mínima", color: "#60a5fa", points: rows.map((row) => ({ x: row.date.slice(5), y: row.temp_min })) },
+                  { name: "Máxima", color: "#b4730f", points: rows.map((row) => ({ x: row.date.slice(5), y: row.temp_max })) },
+                  { name: "Mínima", color: "#2b5c8a", points: rows.map((row) => ({ x: row.date.slice(5), y: row.temp_min })) },
                 ]}
               />
             </Card>

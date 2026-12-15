@@ -17,8 +17,8 @@ export function BarList({ items, unit = "" }: { items: Bar[]; unit?: string }) {
           ) : (
             <span className="truncate text-muted">{item.label}</span>
           )}
-          <span className="h-2 overflow-hidden rounded-full bg-line">
-            <span className="block h-full rounded-full bg-brand" style={{ width: `${(item.value / max) * 100}%` }} />
+          <span className="h-2.5 overflow-hidden bg-line/70">
+            <span className="block h-full bg-brand" style={{ width: `${(item.value / max) * 100}%` }} />
           </span>
           <span className="font-mono text-xs text-fg">
             {formatCompact(item.value)}
@@ -57,6 +57,13 @@ export function LineChart({ series, height = 200, format = formatCompact }: { se
             </text>
           </g>
         ))}
+        {series.length === 1 && (
+          <polygon
+            fill={series[0].color}
+            opacity="0.1"
+            points={`${x(0)},${height - pad.bottom} ${series[0].points.map((point, index) => `${x(index)},${y(point.y)}`).join(" ")} ${x(series[0].points.length - 1)},${height - pad.bottom}`}
+          />
+        )}
         {series.map((item) => (
           <polyline
             key={item.name}
@@ -67,6 +74,10 @@ export function LineChart({ series, height = 200, format = formatCompact }: { se
             points={item.points.map((point, index) => `${x(index)},${y(point.y)}`).join(" ")}
           />
         ))}
+        {series.map((item) => {
+          const last = item.points.length - 1;
+          return <circle key={item.name} cx={x(last)} cy={y(item.points[last].y)} r="3.5" fill={item.color} stroke="var(--color-surface)" strokeWidth="1.5" />;
+        })}
         {labels.length > 0 && (
           <>
             <text x={pad.left} y={height - 6} fontSize="11" className="fill-muted">

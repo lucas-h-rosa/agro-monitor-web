@@ -30,7 +30,7 @@ export default async function MunicipalityPage({ params }: Props) {
   const herdSeries = species
     .map((kind, index) => ({
       name: speciesLabel[kind],
-      color: ["#4ade80", "#fbbf24", "#60a5fa"][index],
+      color: ["#1f5c3a", "#b4730f", "#2b5c8a"][index],
       points: item.livestock.filter((row) => row.species === kind).map((row) => ({ x: String(row.year), y: row.heads })),
     }))
     .filter((series) => series.points.length > 1);
@@ -38,7 +38,7 @@ export default async function MunicipalityPage({ params }: Props) {
   const cropSeries = products
     .map((product, index) => ({
       name: productLabel[product],
-      color: ["#4ade80", "#fbbf24", "#60a5fa", "#f472b6"][index],
+      color: ["#1f5c3a", "#b4730f", "#2b5c8a", "#8a3a62"][index],
       points: item.crops.filter((row) => row.product === product && row.tons !== null).map((row) => ({ x: String(row.year), y: row.tons as number })),
     }))
     .filter((series) => series.points.length > 1);

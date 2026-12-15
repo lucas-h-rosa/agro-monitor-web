@@ -1,28 +1,45 @@
 @import "tailwindcss";
 
+/* Direção: boletim editorial do agro. Papel frio, tinta verde-escura, verde de lavoura e ocre de trigo. */
 @theme static {
-  --color-bg: #0b100d;
-  --color-surface: #111813;
-  --color-line: #223027;
-  --color-fg: #e8efe9;
-  --color-muted: #8fa396;
-  --color-brand: #4ade80;
-  --color-accent: #fbbf24;
-  --font-mono: ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
+  --color-bg: #f3f2ea;
+  --color-surface: #fbfaf5;
+  --color-line: #d6d3c2;
+  --color-fg: #17231b;
+  --color-muted: #5b675e;
+  --color-brand: #1f5c3a;
+  --color-accent: #b4730f;
+  --font-display: var(--font-display-src), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-body-src), system-ui, sans-serif;
+  --font-mono: var(--font-mono-src), ui-monospace, Consolas, monospace;
 }
 
 html {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 body {
   background: var(--color-bg);
   color: var(--color-fg);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  line-height: 1.5;
+  font-family: var(--font-sans);
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  text-wrap: balance;
 }
 
 :focus-visible {
   outline: 2px solid var(--color-brand);
   outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
 }

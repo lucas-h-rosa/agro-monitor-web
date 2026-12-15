@@ -27,13 +27,13 @@ export default function MarketPage() {
         <Card title="Dólar comercial (venda)" subtitle="Série 1 do SGS, diária">
           <LineChart
             format={reais}
-            series={[{ name: "Dólar", color: "#4ade80", points: usd.map((row) => ({ x: formatDate(row.date), y: row.value })) }]}
+            series={[{ name: "Dólar", color: "#1f5c3a", points: usd.map((row) => ({ x: formatDate(row.date), y: row.value })) }]}
           />
         </Card>
         <Card title="Meta Selic" subtitle="Série 432 do SGS, % ao ano">
           <LineChart
             format={(value) => `${formatDecimal(value)}%`}
-            series={[{ name: "Selic", color: "#fbbf24", points: selic.map((row) => ({ x: formatDate(row.date), y: row.value })) }]}
+            series={[{ name: "Selic", color: "#b4730f", points: selic.map((row) => ({ x: formatDate(row.date), y: row.value })) }]}
           />
         </Card>
       </div>

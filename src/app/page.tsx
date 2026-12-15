@@ -7,7 +7,7 @@ import type { Product, Species } from "@/lib/types";
 
 const species: Species[] = ["poultry", "swine", "cattle"];
 const products: Product[] = ["soybean", "corn", "wheat", "beans"];
-const colors = { poultry: "#4ade80", swine: "#fbbf24", cattle: "#60a5fa" } as const;
+const colors = { poultry: "#1f5c3a", swine: "#b4730f", cattle: "#2b5c8a" } as const;
 
 export default function HomePage() {
   const { herdByYear, cropByYear, topHerd, topCrop, usd, selic, rainSummary, latestHerdYear, latestCropYear } = overview;
@@ -51,7 +51,7 @@ export default function HomePage() {
           <LineChart
             series={products.map((product, index) => ({
               name: productLabel[product],
-              color: ["#4ade80", "#fbbf24", "#60a5fa", "#f472b6"][index],
+              color: ["#1f5c3a", "#b4730f", "#2b5c8a", "#8a3a62"][index],
               points: cropByYear.filter((row) => row.product === product).map((row) => ({ x: String(row.year), y: row.tons })),
             }))}
           />
