@@ -26,21 +26,28 @@ export function BrazilMap({ states, map, latestYear }: { states: StateRow[]; map
     <div className="grid items-start gap-8 lg:grid-cols-[1.1fr_1fr]">
       <div>
         <svg viewBox={`0 0 ${map.width} ${map.height}`} className="w-full" role="group" aria-label={`Mapa do Brasil por estado: ${metricLabel[metric]}`}>
-          {states.map((state) => (
-            <Link key={state.uf} href={`/estados/${state.uf}/`} aria-label={`${state.name}: ${formatCompact(state[metric])} ${metricUnit(metric)}`}>
-              <path
-                d={map.paths[String(state.id)]}
-                fill={shade(state[metric] / max)}
-                stroke="var(--color-surface)"
-                strokeWidth={hover?.uf === state.uf ? 2.5 : 1}
-                onMouseEnter={() => setHover(state)}
-                onMouseLeave={() => setHover(null)}
-                onFocus={() => setHover(state)}
-                onBlur={() => setHover(null)}
-                className="cursor-pointer transition-[stroke-width]"
-              />
-            </Link>
-          ))}
+          {/* O estado sob o mouse vai para o fim da lista: no SVG, quem vem depois fica por cima do contorno dos vizinhos. */}
+          {[...states].sort((a, b) => Number(a.uf === hover?.uf) - Number(b.uf === hover?.uf)).map((state) => {
+            const active = hover?.uf === state.uf;
+            return (
+              <Link key={state.uf} href={`/estados/${state.uf}/`} aria-label={`${state.name}: ${formatCompact(state[metric])} ${metricUnit(metric)}`}>
+                <path
+                  d={map.paths[String(state.id)]}
+                  fill={active ? "var(--color-accent)" : shade(state[metric] / max)}
+                  stroke={active ? "var(--color-fg)" : "var(--color-surface)"}
+                  strokeWidth={active ? 2.5 : 1}
+                  strokeLinejoin="round"
+                  opacity={hover && !active ? 0.5 : 1}
+                  style={active ? { filter: "drop-shadow(0 3px 5px rgba(23,35,27,0.35))" } : undefined}
+                  onMouseEnter={() => setHover(state)}
+                  onMouseLeave={() => setHover(null)}
+                  onFocus={() => setHover(state)}
+                  onBlur={() => setHover(null)}
+                  className="cursor-pointer transition-[opacity,fill] duration-150"
+                />
+              </Link>
+            );
+          })}
         </svg>
       </div>
       <div>
