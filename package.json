@@ -9,6 +9,7 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "data:ingest": "node scripts/ingest.ts",
+    "data:macro": "node scripts/ingest-macro.ts",
     "data:export": "node scripts/export.ts",
     "data:refresh": "npm run data:ingest && npm run data:export",
     "prebuild": "npm run data:refresh"

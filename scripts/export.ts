@@ -112,6 +112,14 @@ for (const state of stateRows) {
   writeOut(`states/${state.uf}`, { ...meta, state: { uf: state.uf, name: state.name, region: state.region }, ...summarize(state.uf), rainSummary: rainSummary.filter((row) => row.uf === state.uf) });
 }
 
+// Macroeconomia nacional: séries mensais/trimestrais e expectativas do Focus.
+writeOut("macro", {
+  series: all<{ series: string; date: string; value: number }>("SELECT series, date, value FROM macro_series ORDER BY series, date"),
+  expectations: all<{ indicator: string; year: number; median: number; as_of: string }>(
+    "SELECT indicator, year, median, as_of FROM expectation ORDER BY indicator, year",
+  ),
+});
+
 writeOut("map", JSON.parse(one<{ value: string }>("SELECT value FROM meta WHERE key = 'map'")!.value));
 writeOut("weather", all("SELECT city, uf, date, temp_max, temp_min, rain_mm, is_forecast FROM weather_daily ORDER BY city, date"));
 writeOut("market", all("SELECT series, date, value FROM fx_rate ORDER BY series, date"));

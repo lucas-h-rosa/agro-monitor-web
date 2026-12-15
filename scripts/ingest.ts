@@ -3,6 +3,7 @@
 import { DatabaseSync } from "node:sqlite";
 import { mkdirSync, readFileSync, rmSync } from "node:fs";
 import { CITIES, DB_PATH, PRODUCT_CODES, SPECIES } from "./config.ts";
+import { ingestMacro } from "./ingest-macro.ts";
 
 async function getJson<T>(url: string, attempts = 3): Promise<T> {
   let lastError: unknown;
@@ -161,6 +162,9 @@ for (const [series, code] of [["usd", 1], ["selic", 432]] as const) {
   for (const row of rows) insertRate.run(series, toIso(row.data), Number(row.valor));
   console.log(`Banco Central ${series}: ${rows.length} pontos`);
 }
+
+// 6) Macroeconomia nacional (IPCA, desemprego, PIB, balança comercial, Focus)
+await ingestMacro(db);
 
 db.prepare("INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)").run("updated_at", new Date().toISOString());
 db.close();
