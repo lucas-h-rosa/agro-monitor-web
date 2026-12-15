@@ -43,3 +43,7 @@ next-env.d.ts
 # dados gerados a partir das APIs públicas
 /data/
 /src/data/generated/
+
+# Configuração local de assistente de codificação (não versionada)
+CLAUDE.md
+!.env.example

@@ -56,7 +56,9 @@ Nada é simulado. Um script consulta as APIs oficiais, grava os dados em um banc
 - [Instalação](#-instalação)
 - [Variáveis de Ambiente](#-variáveis-de-ambiente)
 - [Execução](#️-execução)
+- [Interface Web](#️-interface-web)
 - [Fontes de dados](#-fontes-de-dados)
+- [Avisos](#️-avisos)
 - [Fluxo de branches](#-fluxo-de-branches)
 - [Autor](#‍-autor)
 - [Licença](#-licença)
@@ -67,19 +69,20 @@ Nada é simulado. Um script consulta as APIs oficiais, grava os dados em um banc
 
 ```text
 agro-monitor-web/
-├── db/
-│   └── schema.sql          # esquema do banco SQLite (municípios, rebanhos, lavouras, clima, câmbio)
-├── scripts/
-│   ├── config.ts           # códigos de tabelas do IBGE, cidades do clima e caminhos
-│   ├── ingest.ts           # coleta as APIs públicas e grava no SQLite
-│   └── export.ts           # consultas SQL que geram os JSONs do site
-├── src/
-│   ├── app/                # páginas: visão geral, municípios, clima, mercado, fontes
-│   ├── components/         # gráficos em SVG, tabela de municípios, layout
-│   ├── lib/                # tipos, rótulos e leitura dos JSONs
-│   └── data/generated/     # JSONs gerados (não versionados)
-├── .github/workflows/      # deploy diário no GitHub Pages
-└── portfolio.json          # metadados para o portfólio
+|-- db/
+|   `-- schema.sql          # esquema do banco SQLite (municípios, rebanhos, lavouras, clima, câmbio)
+|-- scripts/
+|   |-- config.ts           # códigos de tabelas do IBGE, cidades do clima e caminhos
+|   |-- ingest.ts           # coleta as APIs públicas e grava no SQLite
+|   `-- export.ts           # consultas SQL que geram os JSONs do site
+|-- src/
+|   |-- app/                # páginas: visão geral, municípios, clima, mercado, fontes
+|   |-- components/         # gráficos em SVG, tabela de municípios, layout
+|   |-- lib/                # tipos, rótulos e leitura dos JSONs
+|   `-- data/generated/     # JSONs gerados (não versionados)
+|-- .env.example            # modelo das variáveis de ambiente
+|-- .github/workflows/      # deploy diário no GitHub Pages
+`-- portfolio.json          # metadados para o portfólio
 ```
 
 Fluxo: APIs públicas → `ingest.ts` → SQLite → `export.ts` (SQL) → JSON → Next.js estático.
@@ -128,7 +131,7 @@ npm install
 
 | Variável | Obrigatória | Descrição |
 |---|---|---|
-| `NEXT_PUBLIC_BASE_PATH` | Não | Subcaminho do site, por exemplo `/agro-monitor-web` no GitHub Pages. Vazio por padrão. |
+| `NEXT_PUBLIC_BASE_PATH` | Não | Subcaminho do site, por exemplo `/agro-monitor-web` no GitHub Pages. Vazio por padrão. Veja `.env.example`. |
 
 ---
 
@@ -144,6 +147,19 @@ npm run lint           # análise estática
 
 ---
 
+## 🖥️ Interface Web
+
+| Rota | Conteúdo |
+|---|---|
+| `/` | Visão geral: totais, tendências e rankings da região |
+| `/municipios/` | Tabela com busca e ordenação por indicador |
+| `/municipios/[id]/` | Série histórica de rebanhos e lavouras de um município |
+| `/clima/` | Chuva e temperatura de seis cidades |
+| `/mercado/` | Dólar e meta Selic |
+| `/fontes/` | APIs usadas e método |
+
+---
+
 ## 📡 Fontes de dados
 
 | Fonte | Uso |
@@ -155,6 +171,15 @@ npm run lint           # análise estática
 | [Banco Central - SGS](https://dadosabertos.bcb.gov.br/) | Dólar comercial (série 1) e meta Selic (série 432) |
 
 Os números do IBGE têm defasagem natural: a pesquisa mais recente costuma ser a do ano anterior.
+
+---
+
+## ⚠️ Avisos
+
+- Os dados do IBGE são anuais e têm defasagem: a pesquisa mais recente costuma ser a do ano anterior.
+- Valores sigilosos ou ausentes na fonte aparecem como "sem dado".
+- A previsão do tempo vem da Open-Meteo e serve como referência, não como boletim oficial.
+- Projeto de portfólio, sem relação oficial com IBGE, Banco Central ou Open-Meteo.
 
 ---
 
