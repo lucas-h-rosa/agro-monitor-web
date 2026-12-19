@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { LineChart } from "@/components/charts";
 import { Card, PageTitle, Stat } from "@/components/ui";
 import { macroSeries, market, national } from "@/lib/data";
-import { formatCompact, formatDate, formatDecimal, formatPercent } from "@/lib/labels";
+import { formatCompact, formatDate, formatPercent } from "@/lib/labels";
 import { series as colors } from "@/lib/palette";
 
 export const metadata: Metadata = { title: "Mercado" };
