@@ -5,18 +5,21 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { LineChart } from "@/components/charts";
 import { Card, PageTitle } from "@/components/ui";
-import { formatCompact, formatNumber, productLabel, speciesLabel } from "@/lib/labels";
+import { formatCompact, formatNumber, metricLabel, productLabel, speciesLabel } from "@/lib/labels";
 import { productColors, speciesColor } from "@/lib/palette";
-import type { MunicipalityDetail, Product, Species } from "@/lib/types";
+import type { IndexRow, Metric, MunicipalityDetail, Product, Species } from "@/lib/types";
 
 const species: Species[] = ["poultry", "swine", "cattle"];
 const products: Product[] = ["soybean", "corn", "wheat", "beans"];
+// Mesma ordem das colunas do índice de municípios.
+const metrics: Metric[] = ["poultry", "swine", "cattle", "soybean", "corn", "wheat", "beans"];
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 export function MunicipalityView() {
   const id = useSearchParams().get("id");
   const [item, setItem] = useState<MunicipalityDetail | null>(null);
   const [failed, setFailed] = useState(false);
+  const [index, setIndex] = useState<IndexRow[] | null>(null);
 
   useEffect(() => {
     if (!id || !/^\d+$/.test(id)) return;
@@ -25,6 +28,14 @@ export function MunicipalityView() {
       .then(setItem)
       .catch(() => setFailed(true));
   }, [id]);
+
+  // O índice é o mesmo da tabela de municípios, então o navegador já o tem em cache.
+  useEffect(() => {
+    fetch(`${basePath}/data/index.json`)
+      .then((response) => (response.ok ? (response.json() as Promise<IndexRow[]>) : Promise.reject(new Error("falha"))))
+      .then(setIndex)
+      .catch(() => setIndex(null));
+  }, []);
 
   if (!id || !/^\d+$/.test(id) || failed) {
     return (
@@ -49,6 +60,18 @@ export function MunicipalityView() {
       points: item.crops.filter((row) => row.product === product && row.tons !== null).map((row) => ({ x: String(row.year), y: row.tons as number })),
     }))
     .filter((series) => series.points.length > 1);
+  // Posição entre os municípios do estado e do Brasil, só onde há produção ou rebanho.
+  const mine = index?.find((row) => row[0] === item.id);
+  const ranks = mine
+    ? metrics.flatMap((metric, position) => {
+        const value = mine[3 + position] as number | null;
+        if (!value) return [];
+        const better = (rows: IndexRow[]) => rows.filter((row) => ((row[3 + position] as number | null) ?? 0) > value).length + 1;
+        const inState = index!.filter((row) => row[2] === item.uf && (row[3 + position] as number | null));
+        const inBrazil = index!.filter((row) => row[3 + position]);
+        return [{ metric, value, state: better(inState), stateTotal: inState.length, brazil: better(inBrazil), brazilTotal: inBrazil.length }];
+      })
+    : [];
   const latestYear = Math.max(0, ...item.livestock.map((row) => row.year));
 
   return (
@@ -87,6 +110,36 @@ export function MunicipalityView() {
           </ul>
         </Card>
       </div>
+      {ranks.length > 0 && (
+        <Card title="Posição no ranking" subtitle="Entre os municípios com produção ou rebanho registrado, no ano mais recente" className="mt-8">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="text-xs uppercase tracking-wide text-muted">
+                <tr>
+                  <th className="py-2">Indicador</th>
+                  <th className="py-2 text-right">Valor</th>
+                  <th className="py-2 text-right">No estado</th>
+                  <th className="py-2 text-right">No Brasil</th>
+                </tr>
+              </thead>
+              <tbody>
+                {ranks.map((row) => (
+                  <tr key={row.metric} className="border-t border-line">
+                    <td className="py-2">{metricLabel[row.metric]}</td>
+                    <td className="py-2 text-right font-mono">{formatCompact(row.value)}</td>
+                    <td className="py-2 text-right font-mono">
+                      {row.state}º <span className="text-xs text-muted">de {formatNumber(row.stateTotal)}</span>
+                    </td>
+                    <td className="py-2 text-right font-mono">
+                      {row.brazil}º <span className="text-xs text-muted">de {formatNumber(row.brazilTotal)}</span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      )}
     </>
   );
 }
