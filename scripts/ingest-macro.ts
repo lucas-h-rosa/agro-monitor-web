@@ -25,8 +25,10 @@ const formatBr = (date: Date) =>
 const toIso = (br: string) => br.split("/").reverse().join("-");
 
 // Séries do SGS (Banco Central): códigos documentados em dadosabertos.bcb.gov.br
-const SGS = { ipca_month: 433, ipca_12m: 13522, unemployment: 24369, ibc_br: 24364 } as const;
+// usd_month (3698) é a média mensal do dólar, usada para cruzar com a safra; pede mais anos de histórico.
+const SGS = { ipca_month: 433, ipca_12m: 13522, unemployment: 24369, ibc_br: 24364, usd_month: 3698 } as const;
 const YEARS_BACK = 5;
+const YEARS_BACK_LONG = 7;
 
 // Fontes opcionais não derrubam a coleta inteira: o site mostra o que estiver disponível.
 async function optional(label: string, task: () => Promise<number>) {
@@ -40,13 +42,16 @@ async function optional(label: string, task: () => Promise<number>) {
 export async function ingestMacro(db: DatabaseSync) {
   db.exec(readFileSync("db/macro.sql", "utf8"));
   const insertSeries = db.prepare("INSERT OR REPLACE INTO macro_series (series, date, value) VALUES (?, ?, ?)");
-  const start = new Date();
-  start.setFullYear(start.getFullYear() - YEARS_BACK);
+  const startFor = (years: number) => {
+    const date = new Date();
+    date.setFullYear(date.getFullYear() - years);
+    return date;
+  };
 
   for (const [series, code] of Object.entries(SGS)) {
     await optional(`SGS ${series}`, async () => {
       const rows = await getJson<{ data: string; valor: string }[]>(
-        `https://api.bcb.gov.br/dados/serie/bcdata.sgs.${code}/dados?formato=json&dataInicial=${formatBr(start)}&dataFinal=${formatBr(new Date())}`,
+        `https://api.bcb.gov.br/dados/serie/bcdata.sgs.${code}/dados?formato=json&dataInicial=${formatBr(startFor(series === "usd_month" ? YEARS_BACK_LONG : YEARS_BACK))}&dataFinal=${formatBr(new Date())}`,
       );
       for (const row of rows) insertSeries.run(series, toIso(row.data), Number(row.valor));
       return rows.length;

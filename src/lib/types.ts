@@ -53,7 +53,7 @@ export type WeatherDay = {
 
 export type MarketPoint = { series: "usd" | "selic"; date: string; value: number };
 
-export type MacroSeriesName = "ipca_month" | "ipca_12m" | "unemployment" | "ibc_br" | "gdp_yoy" | "exports" | "imports";
+export type MacroSeriesName = "ipca_month" | "ipca_12m" | "unemployment" | "ibc_br" | "gdp_yoy" | "exports" | "imports" | "usd_month";
 export type MacroData = {
   series: { series: MacroSeriesName; date: string; value: number }[];
   expectations: { indicator: "ipca" | "gdp" | "selic" | "usd"; year: number; median: number; as_of: string }[];

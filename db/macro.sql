@@ -4,7 +4,7 @@ DROP TABLE IF EXISTS macro_series;
 DROP TABLE IF EXISTS expectation;
 
 CREATE TABLE macro_series (
-  series TEXT NOT NULL CHECK (series IN ('ipca_month', 'ipca_12m', 'unemployment', 'ibc_br', 'gdp_yoy', 'exports', 'imports')),
+  series TEXT NOT NULL CHECK (series IN ('ipca_month', 'ipca_12m', 'unemployment', 'ibc_br', 'gdp_yoy', 'exports', 'imports', 'usd_month')),
   date   TEXT NOT NULL,              -- AAAA-MM-DD (primeiro dia do período)
   value  REAL NOT NULL,
   PRIMARY KEY (series, date)
