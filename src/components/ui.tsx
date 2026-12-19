@@ -17,7 +17,7 @@ export function Card({ title, subtitle, children, className = "" }: { title?: st
 
 export function Stat({ label, value, hint, tone }: { label: string; value: string; hint?: string; tone?: "up" | "down" }) {
   return (
-    <div className="border-l border-line px-5 first:border-l-0 first:pl-0">
+    <div className="sm:border-l sm:border-line sm:px-5 sm:first:border-l-0 sm:first:pl-0">
       <p className="text-[0.7rem] font-medium uppercase tracking-[0.12em] text-muted">{label}</p>
       <p className="mt-1 font-display text-4xl font-semibold leading-tight">{value}</p>
       {hint && <p className={`mt-0.5 text-xs ${tone === "up" ? "font-medium text-accent" : tone === "down" ? "font-medium text-brand" : "text-muted"}`}>{hint}</p>}
