@@ -43,6 +43,8 @@ Nada é simulado. Um script consulta as APIs oficiais, grava os dados em um banc
 - **Painel por estado:** cada um dos 27 estados tem visão geral, rankings, chuva das cidades e a tabela dos seus municípios.
 - **Municípios:** tabela com todos os municípios, com busca, filtro por estado e ordenação por indicador, e uma página de detalhe com a série histórica de cada um.
 - **Economia:** inflação (IPCA), desemprego, atividade (IBC-Br), PIB trimestral, balança comercial e as expectativas do boletim Focus para os próximos anos.
+- **Soja e dólar:** a safra nacional de soja ao lado da média anual do dólar, com variação ano a ano.
+- **Posição do município:** a página de cada município mostra a colocação dele no estado e no Brasil em cada indicador.
 - **Clima:** chuva e temperatura diárias dos últimos 30 dias e da previsão de 7 dias nas 27 capitais e em Chapecó.
 - **Mercado:** dólar comercial e meta Selic do último ano, séries do Banco Central.
 - **Fontes e método:** página que lista cada API usada e explica o fluxo de dados.
@@ -166,10 +168,10 @@ npm run lint           # análise estática
 | `/` | Brasil: mapa por estado, totais nacionais, tendências e rankings |
 | `/estados/[uf]/` | Painel de um estado: visão geral, chuva e tabela dos municípios |
 | `/municipios/` | Tabela com todos os municípios, busca, filtro por estado e ordenação |
-| `/municipio/?id=` | Série histórica de rebanhos e lavouras de um município |
+| `/municipio/?id=` | Série histórica e posição de um município no estado e no Brasil |
 | `/economia/` | Inflação, juros, emprego, PIB, comércio exterior e expectativas |
 | `/clima/` | Chuva e temperatura das 27 capitais e de Chapecó |
-| `/mercado/` | Dólar e meta Selic |
+| `/mercado/` | Dólar, meta Selic e cruzamento entre soja e dólar |
 | `/fontes/` | APIs usadas e método |
 
 ---

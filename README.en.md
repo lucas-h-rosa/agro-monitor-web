@@ -43,6 +43,8 @@ Nothing is simulated. A script queries the official APIs and stores the data in 
 - **State dashboards:** each of the 27 states has an overview, rankings, city rainfall and a table of its municipalities.
 - **Municipalities:** a table with every municipality, with search, state filter and sorting by indicator, and a detail page with the historical series of each one.
 - **Economy:** inflation (IPCA), unemployment, activity (IBC-Br), quarterly GDP, trade balance and the Focus survey expectations for the coming years.
+- **Soybeans and the dollar:** the national soybean harvest next to the yearly average dollar rate, with year-over-year change.
+- **Municipality ranking:** each municipality page shows its position in the state and in Brazil for every indicator.
 - **Weather:** daily rainfall and temperature for the last 30 days and the 7-day forecast in the 27 capitals and Chapecó.
 - **Market:** commercial dollar rate and Selic target over the last year, from the Central Bank.
 - **Sources and method:** a page listing every API used and explaining the data flow.
@@ -166,10 +168,10 @@ npm run lint           # static analysis
 | `/` | Brazil: state map, national totals, trends and rankings |
 | `/estados/[uf]/` | A state dashboard: overview, rainfall and municipality table |
 | `/municipios/` | Table with every municipality, search, state filter and sorting |
-| `/municipio/?id=` | Historical series of livestock and crops for one municipality |
+| `/municipio/?id=` | Historical series and ranking of a municipality in the state and in Brazil |
 | `/economia/` | Inflation, interest rates, jobs, GDP, foreign trade and expectations |
 | `/clima/` | Rainfall and temperature for the 27 capitals and Chapecó |
-| `/mercado/` | Dollar rate and Selic target |
+| `/mercado/` | Dollar, Selic target and soybean-dollar comparison |
 | `/fontes/` | APIs used and method |
 
 ---
