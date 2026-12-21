@@ -53,11 +53,25 @@ function summarize(uf: string | null) {
     latestCropYear,
     ...params,
   );
+  // Proporção de animais por habitante; municípios com menos de 5 mil pessoas ficam de fora para o ranking não virar curiosidade de vila.
+  const topPerCapita = all<{ species: string; id: number; name: string; uf: string; value: number; heads: number; people: number }>(
+    `SELECT species, id, name, uf, value, heads, people FROM (
+       SELECT x.species, m.id, m.name, s.uf, x.heads * 1.0 / m.population AS value, x.heads AS heads, m.population AS people,
+              ROW_NUMBER() OVER (PARTITION BY x.species ORDER BY x.heads * 1.0 / m.population DESC) AS rank
+       FROM livestock x ${join} WHERE x.year = ? AND m.population >= 5000 ${scope}
+     ) WHERE rank <= 8 ORDER BY species, value DESC`,
+    latestHerdYear,
+    ...params,
+  );
+  const population = one<{ n: number }>(
+    `SELECT COALESCE(SUM(m.population), 0) AS n FROM municipality m JOIN state s ON s.id = m.state_id WHERE 1 = 1 ${scope}`,
+    ...params,
+  )!.n;
   const municipalityCount = one<{ n: number }>(
     `SELECT COUNT(*) AS n FROM municipality m JOIN state s ON s.id = m.state_id WHERE 1 = 1 ${scope}`,
     ...params,
   )!.n;
-  return { municipalityCount, herdByYear, cropByYear, topHerd, topCrop };
+  return { municipalityCount, population, herdByYear, cropByYear, topHerd, topCrop, topPerCapita };
 }
 
 // Mercado: último valor e variação em 30 dias
@@ -82,8 +96,9 @@ const rainSummary = all<{ city: string; uf: string; past: number; forecast: numb
 );
 
 // Valor mais recente de cada indicador por estado (mapa e ranking de estados)
-const stateRows = all<{ uf: string; id: number; name: string; region: string; poultry: number; swine: number; cattle: number; soybean: number; corn: number; wheat: number; beans: number }>(
+const stateRows = all<{ uf: string; id: number; name: string; region: string; population: number; poultry: number; swine: number; cattle: number; soybean: number; corn: number; wheat: number; beans: number }>(
   `SELECT s.uf, s.id, s.name, s.region,
+     COALESCE((SELECT SUM(m.population) FROM municipality m WHERE m.state_id = s.id), 0) AS population,
      COALESCE((SELECT SUM(l.heads) FROM livestock l JOIN municipality m ON m.id = l.municipality_id WHERE m.state_id = s.id AND l.year = ${latestHerdYear} AND l.species = 'poultry'), 0) AS poultry,
      COALESCE((SELECT SUM(l.heads) FROM livestock l JOIN municipality m ON m.id = l.municipality_id WHERE m.state_id = s.id AND l.year = ${latestHerdYear} AND l.species = 'swine'), 0) AS swine,
      COALESCE((SELECT SUM(l.heads) FROM livestock l JOIN municipality m ON m.id = l.municipality_id WHERE m.state_id = s.id AND l.year = ${latestHerdYear} AND l.species = 'cattle'), 0) AS cattle,
@@ -95,6 +110,7 @@ const stateRows = all<{ uf: string; id: number; name: string; region: string; po
 );
 
 const meta = {
+  populationYear: Number(one<{ value: string }>("SELECT value FROM meta WHERE key = 'population_year'")?.value ?? 0),
   updatedAt: one<{ value: string }>("SELECT value FROM meta WHERE key = 'updated_at'")!.value,
   latestHerdYear,
   latestCropYear,
@@ -125,7 +141,7 @@ writeOut("weather", all("SELECT city, uf, date, temp_max, temp_min, rain_mm, is_
 writeOut("market", all("SELECT series, date, value FROM fx_rate ORDER BY series, date"));
 
 // Índice enxuto de todos os municípios (tabela de ranking carregada no navegador).
-// Colunas: id, nome, UF, aves, suínos, bovinos, soja, milho, trigo, feijão (null = sem dado).
+// Colunas: id, nome, UF, aves, suínos, bovinos, soja, milho, trigo, feijão, população (null = sem dado).
 const index = all<Record<string, number | string | null>>(
   `SELECT m.id, m.name, s.uf,
      (SELECT heads FROM livestock WHERE municipality_id = m.id AND year = ${latestHerdYear} AND species = 'poultry') AS poultry,
@@ -134,7 +150,8 @@ const index = all<Record<string, number | string | null>>(
      (SELECT produced_tons FROM crop WHERE municipality_id = m.id AND year = ${latestCropYear} AND product = 'soybean') AS soybean,
      (SELECT produced_tons FROM crop WHERE municipality_id = m.id AND year = ${latestCropYear} AND product = 'corn') AS corn,
      (SELECT produced_tons FROM crop WHERE municipality_id = m.id AND year = ${latestCropYear} AND product = 'wheat') AS wheat,
-     (SELECT produced_tons FROM crop WHERE municipality_id = m.id AND year = ${latestCropYear} AND product = 'beans') AS beans
+     (SELECT produced_tons FROM crop WHERE municipality_id = m.id AND year = ${latestCropYear} AND product = 'beans') AS beans,
+     m.population AS population
    FROM municipality m JOIN state s ON s.id = m.state_id ORDER BY m.name`,
 );
 writePublic("index", index.map((row) => Object.values(row)));
@@ -153,8 +170,8 @@ const byMunicipality = <T extends { municipality_id: number }>(rows: T[]) => {
 };
 const herdMap = byMunicipality(herds);
 const cropMap = byMunicipality(crops);
-for (const m of all<{ id: number; name: string; microregion: string; uf: string; state: string }>(
-  "SELECT m.id, m.name, m.microregion, s.uf, s.name AS state FROM municipality m JOIN state s ON s.id = m.state_id",
+for (const m of all<{ id: number; name: string; microregion: string; uf: string; state: string; population: number | null }>(
+  "SELECT m.id, m.name, m.microregion, s.uf, s.name AS state, m.population FROM municipality m JOIN state s ON s.id = m.state_id",
 )) {
   writePublic(`m/${m.id}`, {
     ...m,

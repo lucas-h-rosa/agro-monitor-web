@@ -12,7 +12,8 @@ CREATE TABLE municipality (
   id          INTEGER PRIMARY KEY,   -- código IBGE do município
   name        TEXT NOT NULL,
   microregion TEXT NOT NULL,
-  state_id    INTEGER NOT NULL REFERENCES state(id)
+  state_id    INTEGER NOT NULL REFERENCES state(id),
+  population  INTEGER                -- estimativa populacional do IBGE (ano em meta.population_year)
 );
 
 -- Efetivo de rebanhos por município e ano (Pesquisa da Pecuária Municipal).
