@@ -2,18 +2,24 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { formatNumber, metricLabel, metricUnit } from "@/lib/labels";
+import { formatNumber, formatRatio, metricLabel, metricUnit, perCapitaLabel } from "@/lib/labels";
 import type { IndexRow, Metric } from "@/lib/types";
 
 // Ordem das colunas do índice: aves, suínos, bovinos, soja, milho, trigo, feijão.
 const metrics: Metric[] = ["poultry", "swine", "cattle", "soybean", "corn", "wheat", "beans"];
+// Indicadores por habitante: espécie + "_pc". A população fica na coluna 10 do índice.
+const perCapitaKeys = ["poultry_pc", "swine_pc", "cattle_pc"] as const;
+type PerCapita = (typeof perCapitaKeys)[number];
+const POPULATION_COLUMN = 10;
+// Municípios muito pequenos distorcem a razão (uma granja num povoado de 300 pessoas).
+const MIN_POPULATION = 5000;
 const PAGE = 100;
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 export function MunicipalityTable({ uf, year }: { uf?: string; year: { herd: number; crop: number } }) {
   const [rows, setRows] = useState<IndexRow[] | null>(null);
   const [failed, setFailed] = useState(false);
-  const [metric, setMetric] = useState<Metric>("soybean");
+  const [metric, setMetric] = useState<Metric | PerCapita>("soybean");
   const [query, setQuery] = useState("");
   const [stateFilter, setStateFilter] = useState(uf ?? "");
   const [limit, setLimit] = useState(PAGE);
@@ -25,14 +31,22 @@ export function MunicipalityTable({ uf, year }: { uf?: string; year: { herd: num
       .catch(() => setFailed(true));
   }, []);
 
-  const column = 3 + metrics.indexOf(metric);
+  const perCapita = metric.endsWith("_pc");
+  const column = 3 + metrics.indexOf((perCapita ? metric.slice(0, -3) : metric) as Metric);
+  const valueOf = (row: IndexRow): number | null => {
+    const raw = row[column] as number | null;
+    if (!perCapita) return raw;
+    const population = row[POPULATION_COLUMN] as number | null;
+    return raw === null || !population || population < MIN_POPULATION ? null : raw / population;
+  };
   const ufs = useMemo(() => [...new Set((rows ?? []).map((row) => row[2]))].sort(), [rows]);
   const filtered = useMemo(() => {
     const term = query.trim().toLowerCase();
     return (rows ?? [])
       .filter((row) => (!stateFilter || row[2] === stateFilter) && (!term || row[1].toLowerCase().includes(term)))
-      .sort((a, b) => ((b[column] as number | null) ?? -1) - ((a[column] as number | null) ?? -1));
-  }, [rows, query, stateFilter, column]);
+      .sort((a, b) => (valueOf(b) ?? -1) - (valueOf(a) ?? -1));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rows, query, stateFilter, column, perCapita]);
 
   if (failed) return <p className="text-sm text-muted">Não foi possível carregar os municípios. Recarregue a página.</p>;
   if (!rows) return <p className="text-sm text-muted">Carregando municípios...</p>;
@@ -65,10 +79,15 @@ export function MunicipalityTable({ uf, year }: { uf?: string; year: { herd: num
         <label className="sr-only" htmlFor="metric">
           Indicador
         </label>
-        <select id="metric" value={metric} onChange={(event) => setMetric(event.target.value as Metric)} className={field}>
+        <select id="metric" value={metric} onChange={(event) => setMetric(event.target.value as Metric | PerCapita)} className={field}>
           {metrics.map((item) => (
             <option key={item} value={item}>
               {metricLabel[item]}
+            </option>
+          ))}
+          {perCapitaKeys.map((item) => (
+            <option key={item} value={item}>
+              {perCapitaLabel[item]}
             </option>
           ))}
         </select>
@@ -82,7 +101,9 @@ export function MunicipalityTable({ uf, year }: { uf?: string; year: { herd: num
               <th className="px-4 py-3">Município</th>
               <th className="px-4 py-3">UF</th>
               <th className="px-4 py-3 text-right">
-                {metricLabel[metric]} ({metricUnit(metric)}, {metricUnit(metric) === "cabeças" ? year.herd : year.crop})
+                {perCapita
+                  ? `${perCapitaLabel[metric]} (${year.herd}, cidades com 5 mil habitantes ou mais)`
+                  : `${metricLabel[metric as Metric]} (${metricUnit(metric as Metric)}, ${metricUnit(metric as Metric) === "cabeças" ? year.herd : year.crop})`}
               </th>
             </tr>
           </thead>
@@ -96,7 +117,7 @@ export function MunicipalityTable({ uf, year }: { uf?: string; year: { herd: num
                   </Link>
                 </td>
                 <td className="px-4 py-2 text-muted">{row[2]}</td>
-                <td className="px-4 py-2 text-right font-mono">{row[column] === null ? "sem dado" : formatNumber(row[column] as number)}</td>
+                <td className="px-4 py-2 text-right font-mono">{valueOf(row) === null ? "sem dado" : perCapita ? formatRatio(valueOf(row) as number) : formatNumber(valueOf(row) as number)}</td>
               </tr>
             ))}
           </tbody>

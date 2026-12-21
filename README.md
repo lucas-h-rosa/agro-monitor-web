@@ -44,6 +44,7 @@ Nada é simulado. Um script consulta as APIs oficiais, grava os dados em um banc
 - **Municípios:** tabela com todos os municípios, com busca, filtro por estado e ordenação por indicador, e uma página de detalhe com a série histórica de cada um.
 - **Economia:** inflação (IPCA), desemprego, atividade (IBC-Br), PIB trimestral, balança comercial e as expectativas do boletim Focus para os próximos anos.
 - **Soja e dólar:** a safra nacional de soja ao lado da média anual do dólar, com variação ano a ano.
+- **Animais por habitante:** cabeças de galináceos, suínos e bovinos por pessoa no mapa, nos rankings e na tabela, com a população estimada pelo IBGE (só municípios com 5 mil habitantes ou mais entram nos rankings).
 - **Posição do município:** a página de cada município mostra a colocação dele no estado e no Brasil em cada indicador.
 - **Clima:** chuva e temperatura diárias dos últimos 30 dias e da previsão de 7 dias nas 27 capitais e em Chapecó.
 - **Mercado:** dólar comercial e meta Selic do último ano, séries do Banco Central.
@@ -184,6 +185,7 @@ npm run lint           # análise estática
 | [IBGE - Malhas](https://servicodados.ibge.gov.br/api/docs/malhas?versao=3) | Contorno dos estados para o mapa |
 | [IBGE - SIDRA, tabela 3939](https://sidra.ibge.gov.br/tabela/3939) | Efetivo de rebanhos por município e ano |
 | [IBGE - SIDRA, tabela 1612](https://sidra.ibge.gov.br/tabela/1612) | Produção e área colhida de soja, milho, trigo e feijão |
+| [IBGE - SIDRA, tabela 6579](https://sidra.ibge.gov.br/tabela/6579) | População estimada por município |
 | [Open-Meteo](https://open-meteo.com/) | Chuva e temperatura (histórico recente e previsão) |
 | [Banco Central - SGS](https://dadosabertos.bcb.gov.br/) | Dólar (série 1), meta Selic (432), IPCA (433 e 13522), desemprego (24369) e IBC-Br (24364) |
 | [Banco Central - Focus](https://dadosabertos.bcb.gov.br/dataset/expectativas-mercado) | Expectativas de mercado para IPCA, PIB, Selic e dólar |

@@ -44,6 +44,7 @@ Nothing is simulated. A script queries the official APIs and stores the data in 
 - **Municipalities:** a table with every municipality, with search, state filter and sorting by indicator, and a detail page with the historical series of each one.
 - **Economy:** inflation (IPCA), unemployment, activity (IBC-Br), quarterly GDP, trade balance and the Focus survey expectations for the coming years.
 - **Soybeans and the dollar:** the national soybean harvest next to the yearly average dollar rate, with year-over-year change.
+- **Animals per inhabitant:** poultry, swine and cattle heads per person on the map, in the rankings and in the table, using the IBGE population estimate (only municipalities with 5,000 inhabitants or more enter the rankings).
 - **Municipality ranking:** each municipality page shows its position in the state and in Brazil for every indicator.
 - **Weather:** daily rainfall and temperature for the last 30 days and the 7-day forecast in the 27 capitals and Chapecó.
 - **Market:** commercial dollar rate and Selic target over the last year, from the Central Bank.
@@ -184,6 +185,7 @@ npm run lint           # static analysis
 | [IBGE - Malhas](https://servicodados.ibge.gov.br/api/docs/malhas?versao=3) | State outlines for the map |
 | [IBGE - SIDRA, tabela 3939](https://sidra.ibge.gov.br/tabela/3939) | Livestock herds by municipality and year |
 | [IBGE - SIDRA, tabela 1612](https://sidra.ibge.gov.br/tabela/1612) | Production and harvested area of soybeans, corn, wheat and beans |
+| [IBGE - SIDRA, table 6579](https://sidra.ibge.gov.br/tabela/6579) | Estimated population by municipality |
 | [Open-Meteo](https://open-meteo.com/) | Rainfall and temperature (recent history and forecast) |
 | [Banco Central - SGS](https://dadosabertos.bcb.gov.br/) | Dollar (series 1), Selic target (432), IPCA (433 and 13522), unemployment (24369) and IBC-Br (24364) |
 | [Banco Central - Focus](https://dadosabertos.bcb.gov.br/dataset/expectativas-mercado) | Market expectations for IPCA, GDP, Selic and the dollar |

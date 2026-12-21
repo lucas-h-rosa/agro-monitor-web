@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { BarList, LineChart } from "@/components/charts";
 import { Card, Stat } from "@/components/ui";
-import { formatCompact, formatNumber, productLabel, speciesLabel } from "@/lib/labels";
+import { formatCompact, formatNumber, formatRatio, productLabel, speciesLabel } from "@/lib/labels";
 import { productColors, speciesColor } from "@/lib/palette";
 import type { Product, Scope, Species } from "@/lib/types";
 
@@ -57,6 +57,31 @@ export function Overview({ scope, years, showUf }: { scope: Scope; years: { herd
           </Card>
         ))}
       </div>
+
+      <section className="mt-8">
+        <h2 className="border-t-2 border-fg pt-3 text-xl font-semibold leading-tight">Animais por habitante</h2>
+        <p className="mb-4 mt-0.5 text-xs text-muted">
+          Cabeças por pessoa em {years.herd}, com a população estimada pelo IBGE ({formatCompact(scope.population)} de pessoas). Os rankings só incluem municípios com 5 mil habitantes ou mais.
+        </p>
+        <div className="grid gap-6 lg:grid-cols-3">
+          {species.map((kind) => (
+            <div key={kind}>
+              <p className="text-[0.7rem] font-medium uppercase tracking-[0.12em] text-muted">{speciesLabel[kind]}</p>
+              <p className="mt-1 font-display text-4xl font-semibold leading-tight">
+                {scope.population > 0 ? formatRatio(herdOf(kind) / scope.population) : "sem dado"}
+                <span className="ml-1.5 font-sans text-sm font-normal text-muted">por pessoa</span>
+              </p>
+              <div className="mt-4">
+                <BarList
+                  items={scope.topPerCapita.filter((row) => row.species === kind).slice(0, 5).map((row) => ({ label: label(row), value: row.value, href: link(row.id) }))}
+                  unit=" por pessoa"
+                  format={formatRatio}
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
         {(["soybean", "corn"] as Product[]).map((product) => (

@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { LineChart } from "@/components/charts";
 import { Card, PageTitle } from "@/components/ui";
-import { formatCompact, formatNumber, metricLabel, productLabel, speciesLabel } from "@/lib/labels";
+import { formatCompact, formatNumber, formatRatio, metricLabel, productLabel, speciesLabel } from "@/lib/labels";
 import { productColors, speciesColor } from "@/lib/palette";
 import type { IndexRow, Metric, MunicipalityDetail, Product, Species } from "@/lib/types";
 
@@ -73,6 +73,14 @@ export function MunicipalityView() {
       })
     : [];
   const latestYear = Math.max(0, ...item.livestock.map((row) => row.year));
+  // Animais por habitante no ano mais recente do rebanho.
+  const population = item.population ?? 0;
+  const perPerson = population
+    ? species.flatMap((kind) => {
+        const heads = item.livestock.find((row) => row.species === kind && row.year === latestYear)?.heads;
+        return heads ? [{ kind, ratio: heads / population }] : [];
+      })
+    : [];
 
   return (
     <>
@@ -80,6 +88,19 @@ export function MunicipalityView() {
         Voltar para {item.state}
       </Link>
       <PageTitle title={item.name} description={`${item.state} (${item.uf}), microrregião de ${item.microregion}. Código IBGE ${item.id}.`} />
+      {population > 0 && perPerson.length > 0 && (
+        <Card title="Animais por habitante" subtitle={`${formatNumber(population)} habitantes, rebanho de ${latestYear}`} className="mb-8">
+          <ul className="grid gap-4 sm:grid-cols-3">
+            {perPerson.map(({ kind, ratio }) => (
+              <li key={kind}>
+                <p className="text-xs text-muted">{speciesLabel[kind]}</p>
+                <p className="font-mono text-2xl">{formatRatio(ratio)}</p>
+                <p className="text-xs text-muted">por pessoa</p>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
       <div className="grid gap-8 lg:grid-cols-2">
         <Card title="Rebanhos" subtitle="Cabeças por ano">
           {herdSeries.length > 0 ? <LineChart series={herdSeries} /> : <p className="text-sm text-muted">Sem série suficiente.</p>}

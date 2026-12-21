@@ -22,6 +22,11 @@ const sources = [
     url: "https://sidra.ibge.gov.br/tabela/1612",
   },
   {
+    name: "IBGE - SIDRA, tabela 6579",
+    use: "População estimada por município, usada nos indicadores de animais por habitante.",
+    url: "https://sidra.ibge.gov.br/tabela/6579",
+  },
+  {
     name: "Open-Meteo",
     use: "Chuva e temperatura diárias (histórico recente e previsão) nas 27 capitais e em Chapecó.",
     url: "https://open-meteo.com/",

@@ -4,7 +4,7 @@ import { formatCompact } from "@/lib/labels";
 type Bar = { label: string; value: number; href?: string };
 
 // Barras horizontais para rankings.
-export function BarList({ items, unit = "" }: { items: Bar[]; unit?: string }) {
+export function BarList({ items, unit = "", format = formatCompact }: { items: Bar[]; unit?: string; format?: (value: number) => string }) {
   const max = Math.max(...items.map((item) => item.value), 1);
   return (
     <ol className="space-y-2">
@@ -21,7 +21,7 @@ export function BarList({ items, unit = "" }: { items: Bar[]; unit?: string }) {
             <span className="block h-full bg-brand" style={{ width: `${(item.value / max) * 100}%` }} />
           </span>
           <span className="font-mono text-xs text-fg">
-            {formatCompact(item.value)}
+            {format(item.value)}
             {unit}
           </span>
         </li>
