@@ -3,22 +3,9 @@
 import { DatabaseSync } from "node:sqlite";
 import { mkdirSync, readFileSync, rmSync } from "node:fs";
 import { CITIES, DB_PATH, PRODUCT_CODES, SPECIES } from "./config.ts";
+import { getJson } from "./http.ts";
 import { ingestMacro } from "./ingest-macro.ts";
-
-async function getJson<T>(url: string, attempts = 3): Promise<T> {
-  let lastError: unknown;
-  for (let attempt = 1; attempt <= attempts; attempt++) {
-    try {
-      const response = await fetch(url, { signal: AbortSignal.timeout(60_000) });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      return (await response.json()) as T;
-    } catch (error) {
-      lastError = error;
-      await new Promise((resolve) => setTimeout(resolve, 1500 * attempt));
-    }
-  }
-  throw new Error(`Falha ao consultar ${url}: ${String(lastError)}`);
-}
+import { ingestPopulation } from "./ingest-population.ts";
 
 // A SIDRA devolve "-", "..." ou "X" quando o dado não existe ou é sigiloso.
 const toNumber = (value: string): number | null => {
@@ -162,6 +149,9 @@ for (const [series, code] of [["usd", 1], ["selic", 432]] as const) {
   for (const row of rows) insertRate.run(series, toIso(row.data), Number(row.valor));
   console.log(`Banco Central ${series}: ${rows.length} pontos`);
 }
+
+// 5b) População estimada por município (base para a proporção de animais por pessoa)
+await ingestPopulation(db);
 
 // 6) Macroeconomia nacional (IPCA, desemprego, PIB, balança comercial, Focus)
 await ingestMacro(db);
